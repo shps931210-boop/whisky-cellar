@@ -242,6 +242,9 @@ header .htitle h1{font-family:'CoverBrush','Noto Serif TC',serif;font-weight:400
 .plink{display:inline-block;font-size:13px;color:var(--wine);text-decoration:none;padding:4px 0}
 .dpic.swap{cursor:pointer}.dpic img{max-width:100%;max-height:260px;object-fit:contain}.ptools{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}.perr:empty{display:none}
 img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!important}
+#notice.sync{margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;text-align:center;background:var(--card);border-bottom:1px solid var(--gold)}
+#notice.sync .btn{margin:4px 0 0 6px}
+@media (pointer:coarse){input:not([type=range]),select,textarea,dialog input:not([type=range]),dialog select,dialog textarea{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -874,7 +877,7 @@ $('#bkfile').onchange=async e=>{
  catch(x){bkSay('只還原了 '+n+' 筆，儲存空間可能不足。')}
 };
 /* 雲端同步（GitHub 版）：有 sync.json 才啟用 */
-function note(text,label,fn){const n=$('#notice');n.hidden=false;n.textContent=text;if(label)n.append(' ',btn(label,fn,'btn'))}
+function note(text,label,fn){const n=$('#notice');if(n.parentNode.firstElementChild!==n)n.parentNode.prepend(n);n.hidden=false;n.className='sync';n.textContent=text;if(label)n.append(' ',btn(label,fn,label.includes('Google')?'btn solid':'btn sm'))}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function cloud(){
  const res=await fetch('sync.json',{cache:'no-store'}).catch(()=>null);
