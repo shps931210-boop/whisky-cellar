@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>琥珀藏酒閣</title>
+<meta name="claude:search" content="威士忌收藏網站：管理藏酒與願望清單、記錄品飲筆記，瀏覽依品牌與風味分類的圖鑑，比較酒款、取得口味推薦、製作分享卡片與查看收藏統計。米白紙感的典藏目錄風格。">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3eee3;--card:#fdfaf3;--ink:#221c15;--mute:#7d7264;--line:#d9cdb4;--gold:#9a7a35;--wine:#6e2428;--en:'Cormorant Garamond',serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font:14px/1.75 'Noto Serif TC',serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 110px}
+h1,h2,h3{font-weight:500;margin:0}
+.eyebrow{font:600 11px var(--en);letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin:0}
+.btn{border:1px solid var(--ink);padding:8px 18px;font-size:13px;letter-spacing:.14em;transition:background .2s,color .2s}
+.btn:hover,.btn.solid{background:var(--ink);color:var(--card)}
+.btn.sm{padding:3px 11px;font-size:12px;letter-spacing:.08em;border-color:var(--line)}
+.btn.sm:hover,.btn.sm[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn:disabled{opacity:.4;cursor:default}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:46px 12px;border-block:1px solid var(--line)}
+
+header{text-align:center;padding:30px 0 20px}
+header svg{width:58px;display:block;margin:0 auto 8px}
+header h1{font-size:clamp(30px,9vw,52px);letter-spacing:.3em;text-indent:.3em;line-height:1.35}
+header .sub{font:italic 500 17px var(--en);color:var(--mute);letter-spacing:.08em;margin:0}
+.wave{animation:wave 3.6s ease-in-out infinite alternate}
+@keyframes wave{to{d:path('M31 46Q60 40 89 46L85 76Q84 82 77 82H43Q36 82 35 76Z')}}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-block:1px solid var(--ink);box-shadow:0 3px 0 -2px var(--bg),0 4px 0 -2px var(--ink);padding:10px 0}
+#summary div+div{border-left:1px solid var(--line)}
+#summary b{display:block;font:600 30px/1.15 var(--en)}
+#summary span{font-size:11px;letter-spacing:.3em;color:var(--mute)}
+#notice{font-size:12px;color:var(--mute);text-align:center;margin:10px 0}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;background:#fdfaf3f2;backdrop-filter:blur(10px);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:180px;padding:9px 0 10px;color:var(--mute);letter-spacing:.3em;text-indent:.3em}
+nav button i{display:block;font:italic 500 12px var(--en);letter-spacing:.1em;text-indent:0}
+nav button[aria-selected=true]{color:var(--wine);font-weight:700;box-shadow:inset 0 2px var(--wine)}
+
+.head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:28px 0 14px}
+.head h2{font-size:24px;letter-spacing:.18em}
+.seg{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.seg button{padding:5px 0;color:var(--mute);letter-spacing:.14em;border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.seg .right{margin-left:auto;display:flex;gap:12px}
+.filters{display:flex;gap:10px;margin-bottom:12px}
+.filters input,.filters select{background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 2px;min-width:0}
+.filters input{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips button{white-space:nowrap}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.entry{--c:#6e2428;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:104px minmax(0,1fr);box-shadow:0 14px 30px -24px #4a371688;overflow-wrap:anywhere}
+.niche{margin:8px 0 8px 8px;border:1px solid var(--line);border-radius:60px 60px 0 0;background:linear-gradient(#fdfaf3,color-mix(in srgb,var(--c) 14%,#fdfaf3));display:flex;align-items:flex-end;justify-content:center;padding:14px 5px 6px;min-height:200px}
+.niche svg{width:100%;max-width:80px}
+.niche img{width:100%;height:170px;object-fit:cover;border-radius:44px 44px 2px 2px}
+.body{padding:14px 16px 14px 14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.body .region{font-size:11px;letter-spacing:.3em;color:var(--c);display:flex;justify-content:space-between;gap:6px}
+.body .region em{font:italic 500 13px var(--en);letter-spacing:.04em;color:var(--mute);white-space:nowrap}
+.body h3{font:600 21px/1.25 var(--en),'Noto Serif TC';font-family:var(--en),'Noto Serif TC',serif}
+.body .meta{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:5px}
+.body .note{font-size:13px}
+.score{font:600 34px/1 var(--en);color:var(--c)}
+.score small{font-size:13px;color:var(--mute)}
+.body details{font-size:12px}
+.body summary{cursor:pointer;color:var(--gold);letter-spacing:.14em}
+.body svg{width:100%;max-width:200px;display:block;margin:auto}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+
+.plank{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:18px 10px 0;position:relative;margin-bottom:18px}
+.plank::after{content:'';position:absolute;left:0;right:0;bottom:44px;height:10px;background:linear-gradient(#d9bd87,#a88448);box-shadow:0 12px 16px -8px #4a371670}
+.slot{display:grid;grid-template-rows:196px 54px;justify-items:center;align-items:end;min-width:0}
+.slot svg,.slot img{height:196px;max-width:100%;position:relative;z-index:1;transition:transform .3s}
+.slot img{width:82px;object-fit:cover;border-radius:41px 41px 2px 2px;border:2px solid #fff}
+.slot:hover svg,.slot:hover img{transform:translateY(-8px)}
+.slot span{align-self:start;margin-top:14px;font:500 13px/1.25 var(--en),serif;text-align:center;max-height:2.5em;overflow:hidden;width:100%}
+
+.brands{border-top:1px solid var(--ink)}
+.brands button{display:flex;width:100%;text-align:left;align-items:baseline;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.brands b{font-weight:500;font-size:16px}
+.brands i{font:italic 500 15px var(--en);color:var(--mute);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.brands span{font-size:11px;color:var(--mute);white-space:nowrap}
+.story{text-align:center;padding:6px 8px 20px}
+.story h2{font-size:28px;letter-spacing:.2em}
+.story p{margin:8px auto;max-width:30em;text-align:left}
+
+#tray{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;background:var(--ink);color:var(--card);display:flex;gap:10px;align-items:center;padding:8px 14px;width:max-content;max-width:94vw;font-size:12px}
+#tray .btn{border-color:var(--card);color:var(--card)}
+
+.panel{background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-6px;padding:22px 20px;margin-bottom:16px;text-align:center}
+.panel h3{font-size:15px;letter-spacing:.34em;margin-bottom:12px}
+.panel>svg{width:100%;max-width:230px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin-bottom:18px}
+.tiles div{padding:12px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.tiles div:nth-child(even){border-left:1px solid var(--line)}
+.tiles div:last-child:nth-child(odd){grid-column:1/-1}
+.tiles b{display:block;font:600 27px var(--en)}
+.tiles span{font-size:11px;letter-spacing:.24em;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;margin-top:8px}
+.legend span::before{content:'';display:inline-block;width:8px;height:8px;background:var(--c);margin-right:5px}
+.line{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;text-align:left;border-top:1px solid var(--line);padding:8px 0;align-items:center}
+.line b,.line em{font:600 21px var(--en);color:var(--wine)}
+.line i{display:block;height:4px;background:var(--gold);grid-column:2/-1}
+.hint{font-size:12px;color:var(--mute)}
+
+dialog{width:min(460px,94vw);max-height:90vh;background:var(--card);color:var(--ink);border:1px solid var(--gold);outline:1px solid var(--line);outline-offset:-7px;padding:22px 20px;box-shadow:0 30px 70px #2a1d0855}
+dialog::backdrop{background:#221c1599}
+dialog h2{font-size:19px;letter-spacing:.26em;text-align:center;margin-bottom:8px}
+dialog label{display:block;font-size:12px;letter-spacing:.1em;margin-top:10px;color:var(--mute)}
+dialog input:not([type=range]),dialog select,dialog textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fl{display:grid;grid-template-columns:40px 1fr 14px;gap:8px;align-items:center;font-size:12px}
+.fl input{accent-color:var(--wine)}
+#prev{max-height:120px;display:block;margin:6px 0}
+.foot{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;text-align:center}
+.vs>div{border-bottom:1px solid var(--line);padding:6px 0;font-size:13px;overflow-wrap:anywhere}
+.vs .art svg{height:150px}
+.vs .a{color:var(--wine)}.vs .b{color:#24546b}
+.poster{--c:#6e2428;text-align:center;border:1px solid var(--gold);outline:3px double var(--gold);outline-offset:-10px;padding:26px 20px;background:linear-gradient(#fdfaf3,color-mix(in srgb,var(--c) 10%,#fdfaf3))}
+.poster h3{font:600 27px/1.25 var(--en),'Noto Serif TC';font-family:var(--en),'Noto Serif TC',serif;margin:6px 0}
+.poster>svg.bt{height:190px}
+.poster>svg.rd{width:190px;display:block;margin:auto}
+.poster img{height:190px;border-radius:70px 70px 2px 2px}
+.poster p{font-size:13px;margin:4px 0;overflow-wrap:anywhere}
+
+.enter .entry,.enter .plank,.enter .panel,.enter .brands button{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+.enter :is(.entry,.plank,.panel):nth-child(2){animation-delay:.08s}
+.enter :is(.entry,.plank,.panel):nth-child(n+3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.cabinet{--oak:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .22' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='300' height='60' fill='%23d3b27e'/%3E%3Crect width='300' height='60' filter='url(%23g)'/%3E%3C/svg%3E");background:var(--oak);padding:0 9px;border-radius:120px 120px 4px 4px/46px 46px 4px 4px;box-shadow:inset 0 2px 0 #fff8,inset 0 -2px 6px #5a3a1455,0 24px 36px -20px #4a321099;margin:6px 0 22px}
+.crown{height:54px;display:flex;align-items:center;justify-content:center}
+.plate-title,.slot span{background:linear-gradient(#f3e2b0,#cfae68 55%,#e6cf94);border:1px solid #8f6f30;box-shadow:inset 0 0 0 1px #fff6,0 2px 3px #4a321055;color:#3b2a0c}
+.plate-title{font:700 11px var(--en);letter-spacing:.42em;text-indent:.42em;padding:4px 18px}
+.bay{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:14px 8px 0;position:relative;background:radial-gradient(ellipse 80% 55% at 50% 0,#fffef6,transparent),repeating-linear-gradient(90deg,#efe3c8 0 37px,#e2d2ae 37px 38px,#f4ead3 38px 39px);box-shadow:inset 0 14px 16px -8px #6b481c66,inset 8px 0 12px -8px #6b481c55,inset -8px 0 12px -8px #6b481c55;margin-bottom:0}
+.bay::after{content:'';position:absolute;left:-2px;right:-2px;bottom:50px;height:14px;background:var(--oak);border-top:2px solid #f6e4bd;box-shadow:0 3px 0 #9b7640,0 10px 10px -2px #5a3a1466}
+.cabinet .bay+.bay{border-top:6px solid #b8945c}
+.cabinet .slot{grid-template-rows:200px 58px;position:relative}
+.cabinet .slot svg,.cabinet .slot img{height:200px}
+.cabinet .slot span{position:relative;z-index:2;align-self:end;margin:0 0 4px;width:auto;max-width:100%;padding:1px 6px;font:700 11px/1.3 var(--en),'Noto Serif TC';overflow:hidden;max-height:36px;overflow-wrap:anywhere}
+.vacant b{align-self:end;justify-self:center;width:46px;height:130px;margin-bottom:6px;border:1px dashed #a8894a99;border-radius:23px 23px 4px 4px;display:grid;place-content:center;color:#a8894a;font-weight:400;font-size:18px}
+.cabinet .base{height:16px}
+header{padding:18px 0 12px}
+header svg{width:40px;margin-bottom:4px}
+header h1{font-size:clamp(28px,8vw,46px)}
+#summary{margin-top:12px;padding:6px 0}
+#summary b{font-size:24px}
+.head{margin-top:18px}
+.entry{border-color:#e2d6bb;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px #a8894a45,0 18px 34px -26px #4a3716aa}
+.niche{margin:10px 0 10px 10px;background:radial-gradient(ellipse 90% 45% at 50% 8%,#fffefa,transparent),linear-gradient(#f8f1df,color-mix(in srgb,var(--c) 13%,#f3e8ce));box-shadow:inset 0 4px 10px -4px #6b481c55}
+.panel{box-shadow:0 18px 34px -28px #4a3716aa}
+.btn.solid{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px #c9ab62}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="hero">
+<svg viewBox="20 4 80 86" aria-hidden="true"><path class="wave" d="M31 46Q60 52 89 46L85 76Q84 82 77 82H43Q36 82 35 76Z" fill="#c0822c"/><path d="M26 10L35 78Q36 85 44 85H76Q84 85 85 78L94 10" fill="none" stroke="#221c15" stroke-width="1.4"/><path d="M50 50l16-5 6 15-16 6z" fill="#fff6" stroke="#fff"/></svg>
+<p class="eyebrow">Private Collection · 2026</p>
+<h1>琥珀藏酒閣</h1>
+<p class="sub">The Amber Cellar</p>
+<div id="summary"></div>
+</header>
+<p id="notice">讀取中…</p>
+
+<main id="main">
+<section id="s-cellar">
+<div class="head"><div><p class="eyebrow">The Cellar</p><h2>我的酒櫃</h2></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn solid" id="scan" hidden>拍照辨識</button><button class="btn" id="add">＋ 手動</button></div><input type="file" id="snap" accept="image/*" hidden></div>
+<div class="seg"><button data-list="own">藏酒</button><button data-list="wish">願望</button><span class="right" id="views"><button data-v="shelf">酒架</button><button data-v="card">清單</button></span></div>
+<div class="filters"><input id="q" type="search" placeholder="搜尋酒名、筆記" aria-label="搜尋"><select id="fr" aria-label="產區"></select><select id="sort" aria-label="排序"><option value="at">最新</option><option value="score">評分</option><option value="price">價格</option></select></div>
+<div id="shelf"></div><div class="grid" id="cards"></div>
+</section>
+
+<section id="s-book" hidden>
+<div class="head"><div><p class="eyebrow">The Catalogue</p><h2>威士忌圖鑑</h2></div></div>
+<div class="seg"><button data-bm="all">全部酒款</button><button data-bm="brand">品牌與酒廠</button></div>
+<div class="filters"><input id="bq" type="search" placeholder="搜尋中英文品牌、風味" aria-label="搜尋圖鑑"><select id="br" aria-label="圖鑑產區"></select></div>
+<div class="chips" id="chips" aria-label="風味篩選"></div>
+<div id="story"></div>
+<div class="brands" id="brands"></div>
+<div class="grid" id="bcards"></div>
+<p style="text-align:center"><button class="btn" id="more">顯示更多</button></p>
+<p class="hint">風味分數、酒廠介紹與酒精濃度依一般資料整理，僅供參考；版本與市場不同可能有差異。酒瓶為示意插圖。</p>
+</section>
+
+<section id="s-pick" hidden>
+<div class="head"><div><p class="eyebrow">For Your Palate</p><h2>收藏推薦</h2></div></div>
+<div class="panel" id="advisor" hidden><h3>品酒顧問</h3>
+<form id="ask"><div class="filters"><input id="want" maxlength="200" placeholder="例：送爸爸、預算兩千、不要泥煤" aria-label="說說你的需求"><button class="btn sm" id="askbtn">詢問</button></div></form>
+<div class="chips" id="ideas"></div><p class="hint" id="askmsg" role="status"></p></div>
+<div class="grid" id="advice"></div>
+<div class="seg"><button data-pm="taste">合你口味</button><button data-pm="explore">拓展版圖</button><button data-pm="series">補齊系列</button></div>
+<div class="chips" id="taste"></div>
+<p class="hint" id="why"></p>
+<div class="grid" id="picks"></div>
+<p style="text-align:center"><button class="btn" id="reroll">換一批</button></p>
+</section>
+
+<section id="s-stats" hidden>
+<div class="head"><div><p class="eyebrow">The Ledger</p><h2>收藏帳簿</h2></div></div>
+<div id="stats"></div>
+</section>
+</main>
+</div>
+
+<div id="tray" hidden><span id="trayText"></span><button class="btn sm" id="go">開始比較</button><button class="btn sm" id="clr">清除</button></div>
+<nav role="tablist"><button role="tab" data-tab="cellar">酒櫃<i>Cellar</i></button><button role="tab" data-tab="book">圖鑑<i>Catalogue</i></button><button role="tab" data-tab="pick">推薦<i>Discover</i></button><button role="tab" data-tab="stats">帳簿<i>Ledger</i></button></nav>
+
+<dialog id="det" aria-label="內容"><div id="detbody"></div><div class="foot"><button class="btn sm" data-close>關閉</button></div></dialog>
+
+<dialog id="dlg">
+<form id="form">
+<h2 id="dt">新增酒款</h2><p class="hint" id="scanmsg" role="status"></p>
+<label>酒名<input name="name" required maxlength="80"></label>
+<div class="two">
+<label>產區<select name="region"></select></label>
+<label>清單<select name="status"><option value="own">藏酒</option><option value="wish">願望</option></select></label>
+<label>酒精濃度 %<input name="abv" type="number" min="0" max="80" step="0.1"></label>
+<label>瓶數<input name="qty" type="number" min="1" step="1" value="1"></label>
+<label>購入價／預算（每瓶）<input name="price" type="number" min="0"></label>
+<label>目前估價（每瓶）<input name="value" type="number" min="0"></label>
+</div>
+<p style="margin:8px 0 0"><button type="button" class="btn sm" id="ref">帶入參考市價</button> <small id="refmsg"></small></p>
+<label>照片<input type="file" id="file" accept="image/*"></label><img id="prev" alt="酒款照片預覽" hidden><button type="button" class="btn sm" id="nophoto" hidden>移除照片</button>
+<label>風味強度（0–5）</label><div id="flav"></div>
+<label>評分（0–100）<input name="score" type="number" min="0" max="100"></label>
+<label>香氣<textarea name="nose" rows="2" maxlength="500"></textarea></label>
+<label>口感<textarea name="palate" rows="2" maxlength="500"></textarea></label>
+<label>尾韻<textarea name="finish" rows="2" maxlength="500"></textarea></label>
+<p id="err" style="color:var(--wine)" role="alert"></p>
+<div class="foot"><button type="button" class="btn" id="cancel">取消</button><button class="btn solid" id="save">儲存</button></div>
+</form>
+</dialog>
+
+<script>
+const BOOK=[["Glenfiddich 12","斯貝塞",40,"西洋梨、清新果香","542120",800],["The Macallan 12 雪莉桶","斯貝塞",40,"果乾、辛香料、雪莉甜香","314440",2400],["The Glenlivet 12","斯貝塞",40,"鳳梨、花香、柔順","543120",750],["The Balvenie 12 DoubleWood","斯貝塞",40,"蜂蜜、香草、雪莉","425230",1350],["Glenmorangie Original 10","高地",40,"柑橘、蜜桃、香草","544120",750],["The Dalmore 12","高地",40,"橙皮、巧克力","414340",1450],["Auchentoshan Three Wood","低地",43,"焦糖、黑棗、三桶熟成","314340",850],["Lagavulin 16","艾雷島",43,"厚重泥煤、煙燻、海鹽","212345",2200],["Laphroaig 10","艾雷島",40,"藥水味、泥煤、海藻","111235",950],["Ardbeg 10","艾雷島",46,"煙燻、檸檬、黑胡椒","312335",null],["Talisker 10","島嶼區",45.8,"海風、胡椒、煙燻","212435",990],["Highland Park 12","島嶼區",40,"石楠花蜜、輕泥煤","324333",1100],["Springbank 10","坎貝爾鎮",46,"鹹味、麥芽、油脂感","313333",null],["Redbreast 12","愛爾蘭",40,"堅果、香料、滑順","424430",1250],["Maker’s Mark","美國",45,"焦糖、香草、小麥甜感","115230",null],["Buffalo Trace","美國",45,"黑糖、香草、橡木","214440",750],["山崎 12 年","日本",43,"蜜桃、椰香、水楢木","434340",4600],["白州 12 年","日本",43,"青蘋果、薄荷、淡煙燻","432222",4200],["Nikka From The Barrel","日本",51.4,"濃郁、香料、太妃糖","314541",1000],["噶瑪蘭經典單一麥芽","台灣",40,"芒果、熱帶水果、香草","525230",null],["OMAR 波本桶","台灣",46,"香草、蜂蜜、果香","445220",860],["Glenfiddich 15","斯貝塞",40.0,"蜂蜜、熟果、索雷拉熟成","435230",null],["Glenfarclas 105","斯貝塞",60.0,"濃郁雪莉、原桶強度","315540",null],["The Balvenie 14 Caribbean Cask","斯貝塞",43.0,"蘭姆桶甜香、熱帶水果","525230",null],["GlenDronach 12","高地",43.0,"雪莉、黑莓、薑味","415430",null],["Oban 14","高地",43.0,"橙皮、海鹽、輕煙燻","423332",null],["Clynelish 14","高地",46.0,"蠟質、柑橘、海風","433231",null],["Glenkinchie 12","低地",43.0,"青草、花香、清爽","353110",null],["Bowmore 12","艾雷島",40.0,"煙燻、蜂蜜、檸檬","323223",null],["Bunnahabhain 12","艾雷島",46.3,"堅果、雪莉、鹹味、少泥煤","314331",null],["Caol Ila 12","艾雷島",43.0,"清爽煙燻、柑橘","322224",null],["Kilchoman Machir Bay","艾雷島",46.0,"泥煤、熱帶水果、香草","413235",null],["Arran 10","島嶼區",46.0,"蘋果、柑橘、肉桂","534320",null],["Jameson","愛爾蘭",40.0,"輕柔、香草、青蘋果","334220",null],["Green Spot","愛爾蘭",40.0,"果園水果、丁香","533320",null],["Wild Turkey 101","美國",50.5,"黑麥辛香、焦糖","214540",null],["Woodford Reserve","美國",43.2,"可可、果乾、橡木","314440",null],["Jack Daniel’s Old No.7","美國",40.0,"香蕉、焦糖、楓糖","315132",null],["響 Japanese Harmony","日本",43.0,"蜂蜜、橙皮、花香","445230",null],["余市 單一麥芽","日本",45.0,"果香、煙燻、海鹽","413333",null],["宮城峽 單一麥芽","日本",45.0,"蘋果、花香、柔甜","544220",null],["噶瑪蘭經典獨奏 Oloroso 雪莉桶","台灣",57.0,"果乾、咖啡、太妃糖","515440",null],["Johnnie Walker Blue Label","其他",40.0,"調和威士忌、蜂蜜、煙燻","324333",null],["Glenfiddich 18","斯貝塞",40.0,"熟蘋果、橡木、肉桂","434340",null],["The Glenlivet 15","斯貝塞",40.0,"法國橡木、奶油、果香","433340",null],["The Glenlivet 18","斯貝塞",43.0,"熟果、太妃糖、橙皮","434440",null],["The Macallan 15 雙桶","斯貝塞",43.0,"蜂蜜、柑橘、果乾","434430",null],["Aberlour 12 雙桶","斯貝塞",40.0,"雪莉、蘋果、肉桂","424430",null],["Cardhu 12","斯貝塞",40.0,"蜂蜜、青蘋果、柔順","444220",null],["The Singleton 12 Dufftown","斯貝塞",40.0,"果乾、堅果、甜潤","424330",null],["Benriach The Smoky Ten","斯貝塞",46.0,"果香、煙燻、蜂蜜","423333",null],["Glen Grant 10","斯貝塞",40.0,"青蘋果、花香、清爽","543210",null],["GlenAllachie 12","斯貝塞",46.0,"巧克力、蜂蜜、雪莉","415440",null],["Glenfarclas 15","斯貝塞",46.0,"雪莉、果乾、辛香","415440",null],["Mortlach 16","斯貝塞",43.4,"厚實、肉質、深色果乾","413450",null],["GlenDronach 15","高地",46.0,"深色莓果、雪莉、巧克力","415440",null],["GlenDronach 18","高地",46.0,"太妃糖、櫻桃、堅果","515450",null],["Glenmorangie Lasanta 12","高地",43.0,"雪莉、葡萄乾、巧克力","415330",null],["Glenmorangie Quinta Ruban 14","高地",46.0,"波特桶、黑巧克力、薄荷","414440",null],["The Dalmore 15","高地",40.0,"橙皮果醬、雪莉、可可","415430",null],["Deanston 12","高地",46.3,"蜂蜜、麥芽、蠟質","434320",null],["Aberfeldy 12","高地",40.0,"蜂蜜、香草、柑橘","435220",null],["Edradour 10","高地",40.0,"奶油、雪莉、薄荷","415330",null],["Old Pulteney 12","高地",40.0,"海鹽、柑橘、蜂蜜","434221",null],["Tomatin 12","高地",43.0,"蘋果、堅果、麥芽","423330",null],["Glenkinchie Distillers Edition","低地",43.0,"甜潤、花香、果乾","445220",null],["Auchentoshan 12","低地",40.0,"柑橘、杏仁、焦糖","423330",null],["Bladnoch Vinaya","低地",46.7,"花香、柑橘、清甜","443220",null],["Lagavulin 8","艾雷島",48.0,"鮮明泥煤、檸檬、胡椒","312325",null],["Laphroaig Quarter Cask","艾雷島",48.0,"濃煙燻、香草、椰子","213335",null],["Ardbeg Uigeadail","艾雷島",54.2,"雪莉、濃煙燻、咖啡","314445",null],["Ardbeg Corryvreckan","艾雷島",57.1,"黑胡椒、焦油、黑莓","312545",null],["Bowmore 15","艾雷島",43.0,"黑巧克力、葡萄乾、煙燻","414343",null],["Bruichladdich The Classic Laddie","艾雷島",50.0,"麥芽、花香、海風，無泥煤","444220",null],["Port Charlotte 10","艾雷島",50.0,"泥煤、焦糖、燒烤香","314335",null],["Octomore","艾雷島",60.0,"極重泥煤、原桶強度（各版本酒精度不同）","313345",null],["Talisker Storm","島嶼區",45.8,"胡椒、海鹽、煙燻","212434",null],["Talisker 18","島嶼區",45.8,"太妃糖、煙燻、柑橘","423444",null],["Highland Park 18","島嶼區",43.0,"蜂蜜、雪莉、石楠煙燻","434443",null],["Ledaig 10","島嶼區",46.3,"泥煤、海水、藥草","212335",null],["Arran Sherry Cask","島嶼區",55.8,"雪莉、黑巧克力、辛香","415440",null],["Jura 10","島嶼區",40.0,"堅果、咖啡、輕煙燻","313332",null],["Springbank 15","坎貝爾鎮",46.0,"雪莉、皮革、鹹味","414443",null],["Kilkerran 12","坎貝爾鎮",46.0,"蠟質、柑橘、輕泥煤","423333",null],["Glen Scotia 15","坎貝爾鎮",46.0,"鹹焦糖、果香、香草","424331",null],["Bushmills 10","愛爾蘭",40.0,"麥芽、蜂蜜、香草","434220",null],["Redbreast 15","愛爾蘭",46.0,"果乾、辛香、油脂","424440",null],["Yellow Spot 12","愛爾蘭",46.0,"甜酒桶、蜂蜜、紅莓","535320",null],["Teeling Small Batch","愛爾蘭",46.0,"蘭姆桶、香草、辛香","425330",null],["Connemara Original","愛爾蘭",40.0,"泥煤、蜂蜜、青蘋果","424123",null],["Four Roses Single Barrel","美國",50.0,"熟果、黑麥辛香、楓糖","424440",null],["Knob Creek 9","美國",50.0,"焦糖、堅果、厚重橡木","214350",null],["Eagle Rare 10","美國",45.0,"橙皮、太妃糖、皮革","314350",null],["Bulleit Bourbon","美國",45.0,"香草、蜂蜜、黑麥","214330",null],["Michter’s US*1 Bourbon","美國",45.7,"焦糖、香草、核果","315340",null],["Elijah Craig Small Batch","美國",47.0,"煙燻橡木、焦糖、香草","214351",null],["山崎 蒸餾所原酒","日本",43.0,"紅莓、水楢、蜂蜜","534330",null],["白州 蒸餾所原酒","日本",43.0,"哈密瓜、薄荷、輕煙燻","443212",null],["響 Blender’s Choice","日本",43.0,"成熟果香、香草、葡萄酒桶","535330",null],["知多","日本",43.0,"穀物甜香、清爽、蜂蜜","345220",null],["Nikka Coffey Grain","日本",45.0,"香草、椰子、甜玉米","335230",null],["竹鶴 Pure Malt","日本",43.0,"果香、麥芽、輕煙燻","423332",null],["秩父 Malt & Grain","日本",46.5,"柑橘、蜂蜜、辛香","434431",null],["噶瑪蘭山川首席","台灣",40.0,"熱帶水果、雪莉、焦糖","524330",null],["噶瑪蘭珍選 No.1","台灣",40.0,"果香、香草、柔順","534220",null],["噶瑪蘭堡典雪莉","台灣",46.0,"果乾、堅果、咖啡","515440",null],["噶瑪蘭經典獨奏波本桶","台灣",57.0,"椰子、香草、熱帶水果","545330",null],["OMAR 雪莉果乾","台灣",46.0,"葡萄乾、蜜餞、辛香","515330",null],["OMAR 泥煤","台灣",46.0,"煙燻、蜂蜜、果香","424224",null],["Johnnie Walker Black Label 12","其他",40.0,"調和威士忌、果乾、煙燻","324333",null],["Chivas Regal 12","其他",40.0,"調和威士忌、蜂蜜、蘋果","445220",null],["Monkey Shoulder","其他",40.0,"調和麥芽、香草、柑橘","434320",null],["Amrut Fusion","其他",50.0,"印度、熱帶水果、輕泥煤","424442",null],["Paul John Brilliance","其他",46.0,"印度、蜂蜜、香料","435430",null],["Starward Nova","其他",41.0,"澳洲、紅酒桶、莓果","525330",null],["Glenfiddich 21","斯貝塞",40.0,"蘭姆桶、無花果、太妃糖","435340",null],["The Macallan 18 雪莉桶","斯貝塞",43.0,"果乾、薑、太妃糖","415450",null],["The Balvenie 17 DoubleWood","斯貝塞",43.0,"香草、蜂蜜、辛香","435440",null],["The Balvenie 21 PortWood","斯貝塞",40.0,"波特桶、莓果、堅果","525340",null],["Glenfarclas 10","斯貝塞",40.0,"麥芽、雪莉、清甜","424320",null],["Glenfarclas 12","斯貝塞",43.0,"雪莉、辛香、橡木","414430",null],["Glenfarclas 25","斯貝塞",43.0,"陳年雪莉、堅果、皮革","314450",null],["Cragganmore 12","斯貝塞",40.0,"花香、蜂蜜、輕煙燻","344222",null],["Aberlour 16","斯貝塞",40.0,"雪莉、熟李、辛香","425430",null],["Glen Elgin 12","斯貝塞",43.0,"柑橘、蜂蜜、堅果","434320",null],["Strathisla 12","斯貝塞",40.0,"果香、麥芽、橡木","433330",null],["Longmorn 16","斯貝塞",48.0,"熟果、奶油、麥芽","524430",null],["Speyburn 10","斯貝塞",40.0,"蜂蜜、檸檬、清爽","434220",null],["Tamdhu 12","斯貝塞",43.0,"雪莉、葡萄乾、香草","425330",null],["Craigellachie 13","斯貝塞",46.0,"鳳梨、蠟質、硫味麥芽","423341",null],["Linkwood 12","斯貝塞",43.0,"青草、蘋果、花香","443210",null],["Glen Moray 12","斯貝塞",40.0,"香草、柑橘、清爽","434220",null],["Tomintoul 16","斯貝塞",40.0,"蜂蜜、香草、柔順","435320",null],["Knockando 12","斯貝塞",43.0,"堅果、麥芽、清淡","333220",null],["Glenmorangie 18","高地",43.0,"蜂蜜、無花果、花香","545330",null],["Glenmorangie Signet","高地",46.0,"摩卡、巧克力麥芽、橙皮","415450",null],["The Dalmore 18","高地",43.0,"橙皮、巧克力、雪莉","415440",null],["GlenDronach 21","高地",48.0,"雪莉、黑巧克力、皮革","415451",null],["Glengoyne 10","高地",40.0,"青蘋果、麥芽、無泥煤","533220",null],["Glengoyne 15","高地",43.0,"雪莉、葡萄乾、香草","424330",null],["Glencadam 10","高地",46.0,"花香、柑橘、清甜","443210",null],["Royal Brackla 12","高地",46.0,"雪莉、香料、熟果","424330",null],["Balblair 12","高地",46.0,"蘋果、蜂蜜、香草","535320",null],["AnCnoc 12","高地",40.0,"蜂蜜、檸檬、花香","444220",null],["Wolfburn Northland","高地",46.0,"清新麥芽、輕泥煤","423222",null],["Ardmore Legacy","高地",40.0,"泥煤、蜂蜜、辛香","323323",null],["Blair Athol 12","高地",43.0,"雪莉、堅果、薑餅","414330",null],["Loch Lomond 12","高地",46.0,"果香、輕泥煤、橡木","423332",null],["Glen Garioch 12","高地",48.0,"麥芽、蜂蜜、香草","434330",null],["Glenkinchie 14","低地",43.0,"花香、檸檬、麥芽","353220",null],["Auchentoshan 18","低地",43.0,"堅果、柑橘、橡木","423340",null],["Auchentoshan American Oak","低地",40.0,"香草、椰子、柑橘","435220",null],["Rosebank 30","低地",48.6,"花香、柑橘、細緻","453330",null],["Ardbeg An Oa","艾雷島",46.6,"圓潤煙燻、太妃糖","314334",null],["Ardbeg Wee Beastie","艾雷島",47.4,"年輕泥煤、黑胡椒","212425",null],["Lagavulin Distillers Edition","艾雷島",43.0,"PX 雪莉、煙燻、海鹽","314345",null],["Laphroaig 10 Cask Strength","艾雷島",58.0,"強烈泥煤、原桶強度","212335",null],["Laphroaig Lore","艾雷島",48.0,"煙燻、雪莉、香料","313445",null],["Bowmore 18","艾雷島",43.0,"熟果、巧克力、柔和煙燻","415343",null],["Bunnahabhain 18","艾雷島",46.3,"雪莉、堅果、鹹焦糖","415441",null],["Caol Ila 18","艾雷島",43.0,"油脂、煙燻、柑橘","423334",null],["Kilchoman Sanaig","艾雷島",46.0,"雪莉、泥煤、果乾","414335",null],["Talisker Skye","島嶼區",45.8,"柔和煙燻、柑橘","323323",null],["Highland Park 10","島嶼區",40.0,"石楠蜜、輕煙燻","334222",null],["Tobermory 12","島嶼區",46.3,"果香、胡椒、無泥煤","423430",null],["Scapa Skiren","島嶼區",40.0,"蜂蜜、哈密瓜、清爽","545210",null],["Jura 12","島嶼區",40.0,"雪莉、橙皮、鹹味","414331",null],["Springbank 18","坎貝爾鎮",46.0,"深果、皮革、鹹味","415443",null],["Hazelburn 10","坎貝爾鎮",46.0,"三次蒸餾、果香、清甜","533220",null],["Longrow Peated","坎貝爾鎮",46.0,"泥煤、鹹味、香草","323325",null],["Redbreast 21","愛爾蘭",46.0,"熱帶水果、雪莉、香料","524440",null],["Bushmills 16","愛爾蘭",40.0,"三桶熟成、果乾、堅果","424330",null],["Teeling Single Grain","愛爾蘭",46.0,"紅酒桶、莓果、香料","524330",null],["Powers John’s Lane 12","愛爾蘭",46.0,"蜂蜜、皮革、辛香","424440",null],["Tullamore D.E.W.","愛爾蘭",40.0,"柔順、麥芽、香草","334220",null],["Maker’s 46","美國",47.0,"香草、烘烤橡木、辛香","215450",null],["Woodford Reserve Double Oaked","美國",43.2,"焦糖、蜂蜜、深烘橡木","315350",null],["Wild Turkey Rare Breed","美國",58.4,"焦糖、胡椒、原桶強度","214550",null],["Blanton’s Single Barrel","美國",46.5,"柑橘、焦糖、堅果","415440",null],["Weller Special Reserve","美國",45.0,"小麥甜感、焦糖","325230",null],["Old Forester 1920","美國",57.5,"黑糖、巧克力、櫻桃","415450",null],["Jim Beam White Label","美國",40.0,"香草、玉米甜、清淡","215230",null],["Jack Daniel’s Single Barrel","美國",45.0,"太妃糖、香蕉、橡木","315340",null],["Sazerac Rye","美國",45.0,"黑麥、八角、糖漬橙皮","324530",null],["Heaven Hill 7","美國",50.0,"焦糖、堅果、橡木","214350",null],["山崎 18 年","日本",43.0,"熟果、水楢、黑巧克力","515450",null],["白州 18 年","日本",43.0,"熟果、輕煙燻、蜂蜜","434343",null],["響 21 年","日本",43.0,"檀香、果乾、蜂蜜","545440",null],["Nikka Days","日本",40.0,"花果、柔順、清爽","445210",null],["伊知郎 Mizunara Wood Reserve","日本",46.0,"水楢、辛香、麥芽","433450",null],["角瓶","日本",40.0,"檸檬、清爽、適合調酒","434220",null],["噶瑪蘭經典獨奏 Vinho 紅酒桶","台灣",57.0,"熱帶水果、莓果、香草","535440",null],["噶瑪蘭經典獨奏 Fino 雪莉桶","台灣",57.0,"堅果、果乾、橙皮","515440",null],["噶瑪蘭琴酒桶風味","台灣",40.0,"草本、柑橘、花香","453320",null],["噶瑪蘭波本桶","台灣",46.0,"香草、椰子、芒果","535330",null],["OMAR 雪莉桶原桶強度","台灣",54.0,"濃郁果乾、黑糖","515440",null],["OMAR 波本桶原桶強度","台灣",54.0,"香草、油脂、熱帶水果","535330",null],["Johnnie Walker Green Label 15","其他",43.0,"調和麥芽、果香、煙燻","434333",null],["Johnnie Walker Gold Label Reserve","其他",40.0,"蜂蜜、香草、柔順","435221",null],["Ballantine’s 17","其他",40.0,"調和威士忌、蜂蜜、香草","445321",null],["Royal Salute 21","其他",40.0,"熟果、花香、輕煙燻","534332",null],["Chivas Regal 18","其他",40.0,"果乾、黑巧克力、花香","444331",null],["Dewar’s 12","其他",40.0,"調和威士忌、蜂蜜、香草","434220",null],["Amrut Peated","其他",46.0,"印度、泥煤、熱帶水果","423333",null],["Sullivans Cove American Oak","其他",47.5,"澳洲、香草、麥芽","435330",null],["Mackmyra Svensk Ek","其他",46.1,"瑞典橡木、香料","323440",null],["Cotswolds Single Malt","其他",46.0,"英格蘭、果香、辛香","524430",null],["Glenfiddich 14 Bourbon Barrel","斯貝塞",43.0,"香草、焦糖","435230",null],["Glenfiddich IPA Experiment","斯貝塞",43.0,"啤酒花、柑橘","443220",null],["Glenfiddich Fire & Cane","斯貝塞",43.0,"泥煤、蘭姆甜香","423233",null],["Glenfiddich 23 Grand Cru","斯貝塞",40.0,"香檳桶、糕點","535220",null],["The Macallan 12 三桶","斯貝塞",40.0,"香草、柑橘、果乾","434320",null],["The Macallan 15 三桶","斯貝塞",43.0,"花果、巧克力","434330",null],["The Macallan 18 雙桶","斯貝塞",43.0,"蜂蜜、柑橘、薑","434440",null],["The Macallan 25 雪莉桶","斯貝塞",43.0,"深色果乾、煙燻木香","414452",null],["The Macallan Rare Cask","斯貝塞",43.0,"香草、葡萄乾、巧克力","415440",null],["The Glenlivet Founder’s Reserve","斯貝塞",40.0,"柑橘、奶油糖","534220",null],["The Glenlivet 14","斯貝塞",40.0,"干邑桶、熟果","534320",null],["The Glenlivet 21","斯貝塞",43.0,"果乾、辛香、皮革","415450",null],["The Glenlivet 25","斯貝塞",43.0,"干邑桶、堅果、深果","415450",null],["The Balvenie 12 單桶","斯貝塞",47.8,"香草、蜂蜜、橡木","435340",null],["The Balvenie 16 French Oak","斯貝塞",47.6,"蜂蜜、花香、辛香","445330",null],["The Balvenie 25","斯貝塞",48.0,"蜂蜜、香料、橡木","435450",null],["Aberlour 14","斯貝塞",40.0,"雙桶、蜂蜜、莓果","425330",null],["Aberlour A’bunadh","斯貝塞",0.0,"原桶強度雪莉、辛香","415540",null],["Aberlour 18","斯貝塞",43.0,"雪莉、蜜桃、太妃糖","425440",null],["Cardhu 15","斯貝塞",40.0,"果香、柔和木質","434330",null],["Cardhu Gold Reserve","斯貝塞",40.0,"烤蘋果、焦糖","535320",null],["The Singleton 15 Dufftown","斯貝塞",40.0,"果乾、榛果","424330",null],["The Singleton 18 Dufftown","斯貝塞",40.0,"太妃糖、烤堅果","415440",null],["The Singleton 12 Glen Ord","斯貝塞",40.0,"熟果、薑","424430",null],["Benriach The Original Ten","斯貝塞",43.0,"果園水果、麥芽","534221",null],["Benriach The Twelve","斯貝塞",46.0,"雪莉、波特、堅果","525330",null],["Glen Grant Arboralis","斯貝塞",40.0,"蜂蜜、梨","533220",null],["Glen Grant 12","斯貝塞",43.0,"蘋果派、杏仁","533320",null],["Glen Grant 15","斯貝塞",50.0,"熟果、香草","534330",null],["Glen Grant 18","斯貝塞",43.0,"花香、太妃糖","544330",null],["GlenAllachie 10 Cask Strength","斯貝塞",0.0,"原桶強度、蜂蜜、巧克力","415440",null],["GlenAllachie 15","斯貝塞",46.0,"雪莉、莓果、摩卡","515440",null],["Glenfarclas 17","斯貝塞",43.0,"雪莉、麥芽、堅果","424440",null],["Glenfarclas 21","斯貝塞",43.0,"果乾、堅果、橡木","414450",null],["Tamnavulin Sherry Cask","斯貝塞",40.0,"雪莉、甜潤","425320",null],["Tamnavulin Double Cask","斯貝塞",40.0,"麥芽、果香","434220",null],["Glenrothes 12","斯貝塞",40.0,"香蕉、香草、雪莉","425330",null],["Glenrothes 18","斯貝塞",43.0,"薑、蜂蜜、雪莉","425440",null],["Glentauchers 15","斯貝塞",40.0,"花果、蜂蜜","544220",null],["Miltonduff 15","斯貝塞",40.0,"花香、肉桂","443330",null],["Glenburgie 15","斯貝塞",40.0,"蘋果、奶油太妃","535320",null],["Dailuaine 16","斯貝塞",43.0,"厚實雪莉、肉質","414440",null],["Inchgower 14","斯貝塞",43.0,"鹹味、堅果","323320",null],["Glendullan 12","斯貝塞",43.0,"麥芽、辛香","333430",null],["Glenlossie 10","斯貝塞",43.0,"青草、花香","443210",null],["Auchroisk 10","斯貝塞",43.0,"清淡、堅果","333320",null],["BenRinnes 15","斯貝塞",43.0,"焦糖、硫味麥芽","314431",null],["Balmenach 12","斯貝塞",40.0,"花香、雪莉","444320",null],["Tamnavulin 12","斯貝塞",40.0,"柔順、麥芽","334220",null],["Glenmorangie X","高地",40.0,"香草、蜜瓜，適合調酒","534220",null],["Glenmorangie Nectar d’Or 12","高地",46.0,"甜白酒桶、檸檬塔","545320",null],["Glenmorangie 25","高地",43.0,"蜂蜜、巧克力、花香","545440",null],["The Dalmore Cigar Malt","高地",44.0,"雪莉、肉桂、太妃糖","415451",null],["The Dalmore King Alexander III","高地",40.0,"六桶熟成、莓果、堅果","525440",null],["The Dalmore 25","高地",42.0,"陳年雪莉、橙皮","515450",null],["GlenDronach Cask Strength","高地",0.0,"原桶強度雪莉","415540",null],["GlenDronach Portwood","高地",46.0,"波特桶、莓果","525330",null],["Glengoyne 12","高地",43.0,"椰子、蜂蜜、雪莉","524320",null],["Glengoyne 18","高地",43.0,"熟蘋果、雪莉","424440",null],["Glengoyne 21","高地",43.0,"雪莉、肉桂、太妃","415440",null],["Oban Little Bay","高地",43.0,"柑橘、海鹽","423331",null],["Dalwhinnie 15","高地",43.0,"蜂蜜、淡泥煤、柔順","345221",null],["Edradour 12 Caledonia","高地",46.0,"雪莉、奶油、薄荷","415430",null],["Old Pulteney 15","高地",46.0,"海鹽、雪莉、蜂蜜","425331",null],["Old Pulteney 18","高地",46.0,"熟果、鹹焦糖","425441",null],["Tomatin Legacy","高地",43.0,"香草、鳳梨","534210",null],["Tomatin 18","高地",46.0,"雪莉、蘋果、巧克力","424430",null],["Aberfeldy 16","高地",40.0,"蜂蜜、雪莉、可可","425440",null],["Aberfeldy 21","高地",40.0,"蜂蜜、輕煙燻、香料","425442",null],["Deanston Virgin Oak","高地",46.3,"橡木、香草、薑","434340",null],["Fettercairn 12","高地",40.0,"熱帶水果、咖啡","524330",null],["Glencadam 15","高地",46.0,"柑橘、奶油、花香","453320",null],["Glen Ord 18","高地",40.0,"熟果、橡木","424340",null],["Teaninich 10","高地",43.0,"青草、胡椒","432420",null],["Ben Nevis 10","高地",46.0,"厚實、橙皮、蠟質","423341",null],["Glenturret 10","高地",40.0,"麥芽、輕泥煤","323322",null],["Ardnamurchan AD","高地",46.8,"泥煤、海鹽、柑橘","423323",null],["Tullibardine Sovereign","高地",43.0,"麥芽、柑橘","434220",null],["Macduff Deveron 12","高地",40.0,"麥芽、堅果","333320",null],["Knockdhu 18","高地",46.0,"蜂蜜、香料","434440",null],["Glenkinchie 10","低地",43.0,"青草、花香","343210",null],["Auchentoshan 21","低地",43.0,"成熟果香、橡木","423440",null],["Bladnoch Samsara","低地",46.7,"紅酒桶、莓果","525320",null],["Kingsbarns Dream to Dram","低地",46.0,"果園水果、香草","544220",null],["Daftmill Summer Release","低地",46.0,"青草、蜂蜜、檸檬","554220",null],["Lindores MCDXCIV","低地",46.0,"果香、香料","534320",null],["Ailsa Bay","低地",48.9,"泥煤、甜感","324323",null],["Lagavulin 12 Cask Strength","艾雷島",0.0,"原桶強度、煙燻、檸檬","313325",null],["Lagavulin Offerman Edition 11","艾雷島",46.0,"泥煤、香草、焦糖","315335",null],["Laphroaig Triple Wood","艾雷島",48.0,"雪莉、泥煤、香草","314435",null],["Laphroaig Select","艾雷島",40.0,"泥煤、紅莓、香草","314324",null],["Laphroaig 16","艾雷島",48.0,"煙燻、熟果","323335",null],["Laphroaig 25","艾雷島",0.0,"熱帶水果、柔和泥煤","523444",null],["Ardbeg Traigh Bhan 19","艾雷島",46.2,"熟果、煙燻、橡木","423444",null],["Ardbeg Ardcore","艾雷島",46.0,"黑麥芽、煤炭","213455",null],["Bowmore 10","艾雷島",40.0,"煙燻、雪莉","313324",null],["Bowmore 25","艾雷島",43.0,"陳年雪莉、太妃、煙燻","415443",null],["Bunnahabhain Stiùireadair","艾雷島",46.3,"雪莉、鹹味","414320",null],["Bunnahabhain Toiteach a Dhà","艾雷島",46.3,"泥煤、雪莉","313324",null],["Caol Ila Moch","艾雷島",43.0,"清爽煙燻、檸檬","423223",null],["Caol Ila 25","艾雷島",43.0,"柔和泥煤、蜂蜜","424433",null],["Kilchoman Loch Gorm","艾雷島",46.0,"雪莉桶重泥煤","314435",null],["Kilchoman 100% Islay","艾雷島",50.0,"農莊麥芽、泥煤、柑橘","423324",null],["Port Charlotte Islay Barley","艾雷島",50.0,"泥煤、麥芽甜","325325",null],["Bruichladdich Islay Barley","艾雷島",50.0,"麥芽、蜂蜜、花香","445220",null],["Ardnahoe Inaugural","艾雷島",50.0,"泥煤、柑橘、鹹味","423325",null],["Talisker 8","島嶼區",0.0,"濃烈煙燻、胡椒","212535",null],["Talisker Port Ruighe","島嶼區",45.8,"波特桶、煙燻、莓果","414434",null],["Talisker Distillers Edition","島嶼區",45.8,"雪莉、煙燻、胡椒","314434",null],["Talisker 25","島嶼區",45.8,"海鹽、熟果、煙燻","423443",null],["Highland Park 15","島嶼區",44.0,"花香、蜂蜜、煙燻","344333",null],["Highland Park 25","島嶼區",46.0,"深果、橡木、煙燻","415443",null],["Highland Park Cask Strength","島嶼區",0.0,"原桶強度、石楠煙燻","324443",null],["Arran 18","島嶼區",46.0,"雪莉、巧克力、橙皮","415430",null],["Arran Quarter Cask","島嶼區",56.2,"原桶、香草、辛香","435440",null],["Arran Machrie Moor","島嶼區",46.0,"泥煤、柑橘","423223",null],["Jura 18","島嶼區",44.0,"雪莉、咖啡、巧克力","414430",null],["Tobermory 25","島嶼區",46.3,"雪莉、海鹽","414441",null],["Ledaig 18","島嶼區",46.3,"泥煤、雪莉、皮革","314445",null],["Isle of Raasay","島嶼區",46.4,"輕泥煤、紅果","523323",null],["Torabhaig Allt Gleann","島嶼區",46.0,"泥煤、麥芽、檸檬","423324",null],["Scapa 16","島嶼區",40.0,"蜂蜜、香蕉","545220",null],["Springbank 12 Cask Strength","坎貝爾鎮",0.0,"原桶強度、鹹味、果香","415443",null],["Springbank 21","坎貝爾鎮",46.0,"熟果、皮革、海鹽","515443",null],["Longrow Red","坎貝爾鎮",0.0,"紅酒桶、泥煤","414335",null],["Hazelburn 8","坎貝爾鎮",46.0,"花香、清甜","543210",null],["Kilkerran 8 Cask Strength","坎貝爾鎮",0.0,"泥煤、油脂、果香","423424",null],["Kilkerran 16","坎貝爾鎮",46.0,"蠟質、熟果、鹹味","424432",null],["Glen Scotia Double Cask","坎貝爾鎮",46.0,"香草、雪莉、海鹽","425321",null],["Glen Scotia 18","坎貝爾鎮",46.0,"太妃糖、熟果、鹹味","425431",null],["Redbreast Lustau","愛爾蘭",46.0,"雪莉、辛香、果乾","424430",null],["Redbreast 27","愛爾蘭",54.6,"熱帶水果、波特桶","524450",null],["Bushmills Original","愛爾蘭",40.0,"麥芽、柔順","333210",null],["Black Bush","愛爾蘭",40.0,"雪莉、堅果","424320",null],["Bushmills 21","愛爾蘭",46.0,"三桶、太妃糖、果乾","415440",null],["Jameson Black Barrel","愛爾蘭",40.0,"深烘桶、奶油糖","325330",null],["Teeling Single Malt","愛爾蘭",46.0,"五種酒桶、果香","534320",null],["Teeling Single Pot Still","愛爾蘭",46.0,"辛香、莓果","524420",null],["Green Spot Château Léoville Barton","愛爾蘭",46.0,"紅酒桶、莓果","524430",null],["Red Spot 15","愛爾蘭",46.0,"果乾、香料","524440",null],["Midleton Very Rare","愛爾蘭",40.0,"蜂蜜、辛香、奶油","434430",null],["Method and Madness","愛爾蘭",46.0,"辛香、實驗酒桶","434440",null],["Writers’ Tears Copper Pot","愛爾蘭",40.0,"蘋果、蜂蜜、薑","534320",null],["Connemara 12","愛爾蘭",40.0,"泥煤、蜂蜜","424223",null],["Tyrconnell Single Malt","愛爾蘭",40.0,"麥芽、柑橘","534220",null],["Kilbeggan","愛爾蘭",40.0,"麥芽、蜂蜜","334220",null],["West Cork Bourbon Cask","愛爾蘭",40.0,"香草、輕柔","334220",null],["Waterford","愛爾蘭",50.0,"大麥風土、穀物","443330",null],["Maker’s Mark Cask Strength","美國",0.0,"原桶、焦糖、香草","215450",null],["Wild Turkey 81","美國",40.5,"香草、蜂蜜","225230",null],["Russell’s Reserve 10","美國",45.0,"太妃糖、橡木、辛香","315440",null],["Jim Beam Black","美國",43.0,"焦糖、橡木","215340",null],["Basil Hayden","美國",40.0,"黑麥辛香、清淡","223320",null],["Booker’s","美國",0.0,"原桶強度、堅果、橡木","214450",null],["Baker’s 7","美國",53.5,"香草、堅果","215340",null],["Knob Creek Rye","美國",50.0,"黑麥、辛香","213540",null],["Four Roses Bourbon","美國",40.0,"花果、清甜","544320",null],["Four Roses Small Batch","美國",45.0,"莓果、辛香","534430",null],["Woodford Reserve Rye","美國",45.2,"黑麥、水果","324530",null],["Jack Daniel’s Gentleman Jack","美國",40.0,"柔順、香蕉","325220",null],["Jack Daniel’s Honey","美國",35.0,"蜂蜜利口酒","316110",null],["Jack Daniel’s Bonded","美國",50.0,"焦糖、橡木","315350",null],["Old Forester 86","美國",43.0,"香草、櫻桃","415330",null],["Michter’s US*1 Rye","美國",42.4,"黑麥、焦糖","314430",null],["Bulleit Rye","美國",45.0,"黑麥、香料","323530",null],["Elijah Craig 18","美國",45.0,"老橡木、焦糖","214450",null],["Larceny","美國",46.0,"小麥甜感、麵包","325230",null],["Old Grand-Dad 114","美國",57.0,"黑麥辛香、焦糖","214540",null],["Evan Williams Black","美國",43.0,"焦糖、玉米甜","215230",null],["1792 Small Batch","美國",46.85,"香料、焦糖","315440",null],["Blanton’s Gold","美國",51.5,"蜂蜜、橙皮","415440",null],["W.L. Weller 12","美國",45.0,"小麥、太妃糖","315340",null],["George T. Stagg","美國",0.0,"高強度、黑糖、皮革","315460",null],["Pappy Van Winkle 15","美國",53.5,"小麥波本、焦糖、果乾","416450",null],["Stagg","美國",0.0,"黑櫻桃、黑糖","415450",null],["Colonel E.H. Taylor Small Batch","美國",50.0,"焦糖、菸草","315440",null],["Angel’s Envy","美國",43.3,"波特桶、楓糖","415330",null],["Rittenhouse Rye","美國",50.0,"黑麥、可可","214540",null],["WhistlePig 10","美國",50.0,"黑麥、薄荷、橡木","324550",null],["High West Double Rye","美國",46.0,"薄荷、黑麥","323530",null],["Balcones Texas Single Malt","美國",53.0,"烤麥芽、蜂蜜","424440",null],["Westland American Single Malt","美國",46.0,"巧克力麥芽","315430",null],["山崎 25 年","日本",43.0,"深色果乾、老雪莉、水楢","515450",null],["白州 25 年","日本",43.0,"熟果、煙燻、橡木","424443",null],["響 17 年","日本",43.0,"花果、蜂蜜、木質","545430",null],["響 30 年","日本",43.0,"熟果、檀香、辛香","545450",null],["知多 風雅","日本",43.0,"穀物、葡萄酒桶","435220",null],["角瓶 復刻版","日本",43.0,"麥芽、蜂蜜","334220",null],["Suntory Toki","日本",43.0,"青蘋果、薄荷","453210",null],["Old Suntory","日本",43.0,"雪莉、果乾","325320",null],["余市 10 年","日本",45.0,"煙燻、鹹味、果香","413334",null],["宮城峽 10 年","日本",45.0,"蘋果、雪莉","544330",null],["竹鶴 17 年","日本",43.0,"熟果、煙燻","423443",null],["Super Nikka","日本",43.0,"麥芽、輕煙燻","323222",null],["Black Nikka Clear","日本",37.0,"清淡，適合調酒","223210",null],["Nikka Coffey Malt","日本",45.0,"香草、咖啡","325430",null],["伊知郎 Double Distilleries","日本",46.0,"水楢、果香","533440",null],["伊知郎 Wine Wood Reserve","日本",46.0,"紅酒桶、莓果","524330",null],["秩父 The Peated","日本",0.0,"泥煤、柑橘","423324",null],["厚岸 二十四節氣","日本",55.0,"泥煤、鹹味、果香","423324",null],["嘉之助 Single Malt","日本",48.0,"焦糖、香料","415330",null],["津貫 Single Malt","日本",50.0,"厚實、辛香","314440",null],["駒之岳 Single Malt","日本",48.0,"果香、輕泥煤","523322",null],["櫻尾 Single Malt","日本",43.0,"柑橘、海鹽","443220",null],["三郎丸 Single Malt","日本",48.0,"重泥煤、柑橘","413324",null],["富士 Single Grain","日本",46.0,"穀物甜、熱帶果","535320",null],["明石 Single Malt","日本",46.0,"麥芽、雪莉","434320",null],["戶河內 Blended","日本",40.0,"柔和、蘋果","434210",null],["噶瑪蘭經典獨奏 Amontillado 雪莉桶","台灣",57.0,"堅果、蜜棗","515440",null],["噶瑪蘭經典獨奏 PX 雪莉桶","台灣",57.0,"葡萄乾、黑糖","516440",null],["噶瑪蘭經典獨奏 Manzanilla 雪莉桶","台灣",57.0,"鹹香、堅果","414430",null],["噶瑪蘭經典獨奏白蘭地桶","台灣",57.0,"果香、花香","544330",null],["噶瑪蘭經典獨奏蘭姆桶","台灣",57.0,"甘蔗、熱帶水果","526330",null],["噶瑪蘭經典獨奏波特桶","台灣",57.0,"紅果、巧克力","516430",null],["噶瑪蘭雪莉桶珍藏","台灣",46.0,"雪莉、果乾","515430",null],["噶瑪蘭葡萄酒桶","台灣",46.0,"莓果、香草","534330",null],["噶瑪蘭三雪莉桶","台灣",40.0,"三種雪莉、甜潤","515330",null],["噶瑪蘭珍選 No.2","台灣",40.0,"果香、蜂蜜","534220",null],["噶瑪蘭 DISTILLERY SELECT","台灣",40.0,"熱帶水果、清爽","544220",null],["OMAR 柳丁酒桶","台灣",46.0,"柳橙、蜂蜜","535220",null],["OMAR 梅子酒桶","台灣",46.0,"梅香、果酸","534220",null],["OMAR 荔枝酒桶","台灣",46.0,"荔枝、花香","555220",null],["OMAR 葡萄酒桶","台灣",46.0,"莓果、香料","524330",null],["Johnnie Walker Red Label","其他",40.0,"辛香、煙燻，調酒用","223322",null],["Johnnie Walker Double Black","其他",40.0,"濃煙燻、果乾","314334",null],["Johnnie Walker 18","其他",40.0,"熟果、蜂蜜、煙燻","434332",null],["Chivas Regal XV","其他",40.0,"干邑桶、焦糖","436320",null],["Chivas Regal 25","其他",40.0,"蜜桃、堅果、巧克力","535430",null],["Chivas Regal Mizunara","其他",40.0,"水楢、梨","544320",null],["Ballantine’s Finest","其他",40.0,"蜂蜜、香草","344211",null],["Ballantine’s 12","其他",40.0,"蜂蜜、花香","445220",null],["Ballantine’s 21","其他",40.0,"熟果、香料","434430",null],["Ballantine’s 30","其他",40.0,"太妃糖、熟果","535440",null],["Dewar’s White Label","其他",40.0,"蜂蜜、清爽","334211",null],["Dewar’s 15","其他",40.0,"蜂蜜、太妃糖","435320",null],["Dewar’s 18","其他",40.0,"堅果、香草","434330",null],["Famous Grouse","其他",40.0,"雪莉、麥芽","324221",null],["Cutty Sark","其他",40.0,"清爽、檸檬","443110",null],["J&B Rare","其他",40.0,"清淡、蘋果","443110",null],["Grant’s Triple Wood","其他",40.0,"香草、麥芽","335220",null],["William Lawson’s","其他",40.0,"麥芽、蘋果","433210",null],["Teacher’s Highland Cream","其他",40.0,"煙燻、麥芽","323222",null],["Old Parr 12","其他",40.0,"果乾、輕泥煤","424222",null],["Royal Salute 25","其他",40.0,"熟果、橡木","534440",null],["Compass Box Peat Monster","其他",46.0,"泥煤、果香","423324",null],["Compass Box Hedonism","其他",43.0,"香草、椰子","436330",null],["Naked Malt","其他",40.0,"雪莉、可可","425320",null],["Amrut Single Malt","其他",46.0,"麥芽、柑橘","433330",null],["Paul John Bold","其他",46.0,"泥煤、熱帶水果","423323",null],["Indri Trini","其他",46.0,"三桶、果乾","524330",null],["Penderyn Madeira","其他",46.0,"馬德拉桶、熱帶水果","535320",null],["Milk & Honey Classic","其他",46.0,"香草、辛香","434430",null],["Stauning Rye","其他",48.0,"黑麥、煙燻","313532",null],["Lot No. 40","其他",43.0,"黑麥、花香","344520",null],["Crown Royal","其他",40.0,"焦糖、柔順","335220",null],["Canadian Club","其他",40.0,"清淡、香草","334210",null],["Glenfiddich 26","斯貝塞",43.0,"香草、橡木、辛香","434440",null],["Glenfiddich 30","斯貝塞",43.0,"雪莉、黑巧克力","415450",null],["The Macallan 30 雪莉桶","斯貝塞",43.0,"陳年果乾、橡木","414453",null],["The Macallan 12 黃金三桶","斯貝塞",40.0,"麥芽、柑橘、香草","434230",null],["The Balvenie 14 Week of Peat","斯貝塞",48.3,"泥煤、蜂蜜","434323",null],["The Balvenie 30","斯貝塞",47.3,"蜂蜜、熟果、香料","535450",null],["The Glenlivet 12 Illicit Still","斯貝塞",48.0,"果香、辛香","533430",null],["Glenfarclas 30","斯貝塞",43.0,"雪莉、皮革、堅果","314451",null],["GlenAllachie 8","斯貝塞",46.0,"麥芽、蜂蜜","435330",null],["GlenAllachie 18","斯貝塞",46.0,"深果、摩卡","515450",null],["Benromach 10","斯貝塞",43.0,"雪莉、輕煙燻","423333",null],["Benromach 15","斯貝塞",43.0,"果乾、煙燻、橙皮","424343",null],["Glen Keith 21","斯貝塞",43.0,"熱帶水果、奶油","535330",null],["Mannochmore 12","斯貝塞",43.0,"花香、柑橘","443210",null],["Allt-a-Bhainne 10","斯貝塞",40.0,"果香、清爽","543210",null],["Braeval 16","斯貝塞",40.0,"蜂蜜、花香","445220",null],["Glenmorangie A Tale of Forest","高地",46.0,"草本、松針、輕煙燻","344332",null],["Glenmorangie 12 Calvados","高地",46.0,"蘋果白蘭地桶","535320",null],["The Dalmore 21","高地",42.0,"雪莉、摩卡、柑橘","515450",null],["GlenDronach 8","高地",46.0,"雪莉、辛香","414330",null],["Clynelish Distillers Edition","高地",46.0,"雪莉、蠟質、海鹽","424331",null],["Old Pulteney Huddart","高地",46.0,"輕泥煤、蜂蜜","424223",null],["Balblair 15","高地",46.0,"熟果、雪莉、香料","525330",null],["Balblair 18","高地",46.0,"蜂蜜、皮革、橙皮","424450",null],["Royal Brackla 18","高地",46.0,"雪莉、熟果","425440",null],["Aberfeldy 18","高地",43.0,"蜂蜜、紅酒桶","525340",null],["Tomatin 30","高地",46.0,"熱帶水果、橡木","535440",null],["Glencadam 21","高地",46.0,"花香、柑橘、奶油","554330",null],["Ardmore 12 Port Wood","高地",46.0,"泥煤、紅果","523323",null],["Loch Lomond Inchmurrin 12","高地",46.0,"果香、柔順","544220",null],["Glenturret 12","高地",46.8,"雪莉、橡木","424340",null],["Lagavulin 9 Game of Thrones","艾雷島",46.0,"煙燻、香草、蘋果","413324",null],["Lagavulin 26","艾雷島",44.2,"熟果、皮革、煙燻","413454",null],["Laphroaig PX Cask","艾雷島",48.0,"PX 雪莉、泥煤","315434",null],["Laphroaig 27","艾雷島",0.0,"熱帶水果、煙燻","523444",null],["Ardbeg 25","艾雷島",46.0,"蜂蜜、煙燻、海鹽","423444",null],["Ardbeg Scorch","艾雷島",46.0,"焦炭、香草、煙燻","214455",null],["Bowmore 9","艾雷島",40.0,"雪莉、煙燻、果香","423323",null],["Bunnahabhain 25","艾雷島",46.3,"雪莉、皮革、堅果","414450",null],["Caol Ila Distillers Edition","艾雷島",43.0,"甜酒桶、煙燻","314323",null],["Kilchoman Cask Strength","艾雷島",0.0,"原桶泥煤、果香","413325",null],["Octomore 無年份系列","艾雷島",0.0,"極重泥煤","313345",null],["Port Ellen 1979","艾雷島",0.0,"停產酒廠、煙燻、蠟質","423444",null],["Talisker 30","島嶼區",45.8,"海鹽、蜂蜜、煙燻","423443",null],["Highland Park 21","島嶼區",46.0,"蜂蜜、雪莉、煙燻","434443",null],["Highland Park 30","島嶼區",45.0,"熟果、蠟質、橡木","434442",null],["Arran 21","島嶼區",46.0,"雪莉、黑巧克力","415440",null],["Arran Amarone","島嶼區",50.0,"紅酒桶、櫻桃","525330",null],["Jura Seven Wood","島嶼區",42.0,"多桶、辛香","424440",null],["Tobermory 18","島嶼區",46.3,"雪莉、橙皮","415431",null],["Ledaig Sinclair","島嶼區",46.3,"里奧哈桶、泥煤","414324",null],["Isle of Harris Hearach","島嶼區",46.0,"輕泥煤、果香","523322",null],["Jameson 18","愛爾蘭",46.0,"太妃、堅果、木質","425440",null],["Jameson Crested","愛爾蘭",40.0,"雪莉、辛香","424430",null],["Redbreast 10","愛爾蘭",40.0,"雪莉、香料","424420",null],["Powers Gold Label","愛爾蘭",43.2,"蜂蜜、辛香","324420",null],["Midleton Barry Crockett Legacy","愛爾蘭",46.0,"香草、柑橘、橡木","534340",null],["Teeling 24","愛爾蘭",46.0,"熱帶水果、蘭姆","636340",null],["Dingle Single Malt","愛爾蘭",46.3,"果乾、麥芽","434320",null],["Glendalough Double Barrel","愛爾蘭",42.0,"香草、雪莉","425320",null],["Slane Triple Casked","愛爾蘭",40.0,"香蕉、焦糖","415320",null],["Proper No. Twelve","愛爾蘭",40.0,"香草、蜂蜜","225220",null],["Jim Beam Devil’s Cut","美國",45.0,"深橡木、焦糖","214350",null],["Maker’s Mark 101","美國",50.5,"焦糖、香草、辛香","216440",null],["Wild Turkey Kentucky Spirit","美國",50.5,"橙皮、焦糖","315440",null],["Elijah Craig Barrel Proof","美國",0.0,"原桶、黑糖、橡木","215460",null],["Four Roses Single Barrel Barrel Strength","美國",0.0,"原桶、熟果","425450",null],["Old Forester 1910","美國",46.5,"深焙、巧克力","316350",null],["Old Forester 1870","美國",45.0,"花果、香草","534320",null],["Henry McKenna 10","美國",50.0,"焦糖、肉桂","315450",null],["Weller Antique 107","美國",53.5,"小麥、紅糖","316340",null],["E.H. Taylor Single Barrel","美國",50.0,"焦糖、菸草","315440",null],["Heaven’s Door Tennessee","美國",45.0,"香草、堅果","315330",null],["Uncle Nearest 1856","美國",50.0,"焦糖、香料","315440",null],["Stranahan’s Original","美國",47.0,"巧克力、麥芽","315330",null],["Garrison Brothers Small Batch","美國",47.0,"深烘橡木、奶油糖","316340",null],["山崎 Limited Edition","日本",43.0,"紅果、水楢","534440",null],["白州 NAS 100週年紀念","日本",43.0,"青果、輕煙燻","443212",null],["響 100週年紀念","日本",43.0,"花果、蜂蜜","545430",null],["余市 15 年","日本",45.0,"煙燻、雪莉、鹹味","414444",null],["宮城峽 15 年","日本",45.0,"雪莉、熟果","525330",null],["竹鶴 21 年","日本",43.0,"熟果、蜜、煙燻","424443",null],["富士御殿場 Single Malt","日本",46.0,"果香、柔和","544220",null],["長濱 Single Malt","日本",50.0,"果香、麥芽","533320",null],["安積 Single Malt","日本",50.0,"泥煤、柑橘","423323",null],["遊佐 Single Malt","日本",55.0,"柑橘、蜂蜜","534320",null],["Mars Maltage Cosmo","日本",43.0,"麥芽、雪莉","424320",null],["碧 Ao","日本",43.0,"世界調和、煙燻","434332",null],["噶瑪蘭經典獨奏雪莉桶 堡典","台灣",57.0,"深果、摩卡","516450",null],["噶瑪蘭山川首席 琴費士","台灣",40.0,"柑橘、草本","453320",null],["噶瑪蘭經典單一麥芽 原酒","台灣",50.0,"熱帶水果、香草","535330",null],["噶瑪蘭 Peated Cask","台灣",40.0,"輕煙燻、果香","524323",null],["OMAR 黑麥桶","台灣",46.0,"辛香、蜂蜜","434530",null],["OMAR 馬德拉桶","台灣",46.0,"果乾、堅果","525330",null],["OMAR 雅瑪邑桶","台灣",46.0,"果乾、香料","524440",null],["Johnnie Walker XR 21","其他",40.0,"熟果、太妃、煙燻","434433",null],["Johnnie Walker Aged 15 Sherry Finish","其他",43.0,"雪莉、果乾","425331",null],["Ballantine’s 23","其他",40.0,"熟果、香料","435440",null],["Chivas Regal Ultis","其他",40.0,"麥芽、果香","535430",null],["Dewar’s 25","其他",40.0,"蜂蜜、熟果","535430",null],["Haig Club","其他",40.0,"香草、清淡","335210",null],["Monkey Shoulder Smoky Monkey","其他",40.0,"煙燻、香草","324323",null],["Compass Box Orchard House","其他",46.0,"蘋果、梨","544320",null],["Amrut Intermediate Sherry","其他",57.1,"雪莉、熱帶水果","516440",null],["Penderyn Peated","其他",46.0,"泥煤、香草","434323",null],["Mars Kasei","其他",40.0,"柔和、香草","435220",null],["Hyde No.1","其他",46.0,"麥芽、橡木","433330",null],["Starward Two-Fold","其他",40.0,"紅酒桶、穀物","525320",null]];
+const ZH=[["Benromach", "百樂門"], ["Glen Keith", "格蘭凱斯"], ["Mannochmore", "曼洛克摩爾"], ["Allt-a-Bhainne", "阿德班"], ["Braeval", "布雷弗"], ["Port Ellen", "波特艾倫"], ["Isle of Harris", "哈里斯島"], ["Dingle", "丁格爾"], ["Glendalough", "格蘭達洛"], ["Slane", "斯萊恩"], ["富士御殿場", "富士御殿場"], ["長濱", "長濱"], ["安積", "安積"], ["遊佐", "遊佐"], ["碧", "碧 Ao"], ["Haig Club", "翰格"],["Black Bush", "布什米爾"], ["Tamnavulin", "塔木嶺"], ["Glenrothes", "格蘭路思"], ["Glentauchers", "格蘭道奇"], ["Miltonduff", "米爾頓道夫"], ["Glenburgie", "格蘭伯吉"], ["Dailuaine", "大雲"], ["Inchgower", "英尺高爾"], ["Glendullan", "格蘭杜蘭"], ["Glenlossie", "格蘭洛希"], ["Auchroisk", "歐克羅斯克"], ["BenRinnes", "班凌斯"], ["Balmenach", "巴門納克"], ["Dalwhinnie", "達爾維尼"], ["Fettercairn", "費特肯"], ["Glen Ord", "格蘭奧德"], ["Teaninich", "第林可"], ["Ben Nevis", "班尼富"], ["Glenturret", "格蘭塔"], ["Ardnamurchan", "艾德麥康"], ["Tullibardine", "圖里巴丁"], ["Macduff", "麥道夫"], ["Knockdhu", "納克杜"], ["Ailsa Bay", "艾沙灣"], ["Ardnahoe", "雅得哪"], ["Isle of Raasay", "拉塞島"], ["Torabhaig", "Torabhaig"], ["Black Nikka", "黑Nikka"], ["厚岸", "厚岸"], ["嘉之助", "嘉之助"], ["津貫", "津貫"], ["駒之岳", "駒之岳"], ["櫻尾", "櫻尾"], ["三郎丸", "三郎丸"], ["富士", "富士"], ["明石", "明石"], ["戶河內", "戶河內"], ["Russell’s", "羅素"], ["Basil Hayden", "貝瑟海頓"], ["Booker’s", "布克斯"], ["Baker’s", "貝克"], ["Larceny", "Larceny"], ["Evan Williams", "伊凡威廉"], ["Pappy Van Winkle", "凡溫客"], ["Angel’s Envy", "天使之享"], ["WhistlePig", "威豬"], ["Famous Grouse", "威雀"], ["Cutty Sark", "順風"], ["Grant’s", "格蘭"], ["Old Parr", "老伯"], ["Teacher’s", "教師"], ["Crown Royal", "皇冠"], ["Canadian Club", "加拿大會所"],["Cragganmore", "克拉格摩"], ["Glen Elgin", "格蘭愛琴"], ["Strathisla", "史翠艾拉"], ["Longmorn", "朗摩"], ["Speyburn", "盛貝本"], ["Tamdhu", "坦杜"], ["Craigellachie", "魁列奇"], ["Linkwood", "林肯伍德"], ["Glen Moray", "格蘭莫雷"], ["Tomintoul", "都明多"], ["Knockando", "納康都"], ["Glengoyne", "格蘭哥尼"], ["Glencadam", "格蘭卡登"], ["Royal Brackla", "皇家柏克萊"], ["Balblair", "巴布萊爾"], ["AnCnoc", "安努克"], ["Wolfburn", "狼焰"], ["Ardmore", "阿德摩爾"], ["Blair Athol", "布萊爾"], ["Loch Lomond", "羅曼德湖"], ["Glen Garioch", "格蘭蓋瑞"], ["Rosebank", "玫瑰河畔"], ["Tobermory", "托本莫瑞"], ["Scapa", "斯卡帕"], ["Hazelburn", "赫佐本"], ["Longrow", "朗格羅"], ["Powers", "Powers"], ["Tullamore", "Tullamore"], ["Blanton’s", "巴頓"], ["Weller", "Weller"], ["Old Forester", "老林頭"], ["Jim Beam", "金賓"], ["Sazerac", "賽澤瑞"], ["Heaven Hill", "天堂山"], ["伊知郎", "伊知郎"], ["角瓶", "角瓶"], ["Ballantine’s", "百齡罈"], ["Royal Salute", "皇家禮炮"], ["Dewar’s", "帝王"], ["Sullivans Cove", "蘇利文"], ["Mackmyra", "麥格瑞"], ["Cotswolds", "科茲窩"], ["Maker’s 46", "美格"],['Glenfiddich','格蘭菲迪'],['The Macallan','麥卡倫'],['The Glenlivet','格蘭利威'],['The Balvenie','百富'],['Glenmorangie','格蘭傑'],['The Dalmore','大摩'],['Auchentoshan','歐肯特軒'],['Lagavulin','拉加維林'],['Laphroaig','拉弗格'],['Ardbeg','雅柏'],['Talisker','泰斯卡'],['Highland Park','高原騎士'],['Springbank','雲頂'],['Redbreast','知更鳥'],['Maker’s Mark','美格'],['Buffalo Trace','野牛仙蹤'],['山崎','山崎'],['白州','白州'],['Nikka','Nikka'],['噶瑪蘭','噶瑪蘭'],['OMAR','OMAR'],['Glenfarclas','格蘭花格'],['GlenDronach','格蘭多納'],['Oban','歐本'],['Clynelish','克里尼利基'],['Glenkinchie','格蘭昆奇'],['Bowmore','波摩'],['Bunnahabhain','布納哈本'],['Caol Ila','卡爾里拉'],['Kilchoman','齊侯門'],['Arran','艾倫'],['Jameson','尊美醇'],['Green Spot','綠點'],['Yellow Spot','黃點'],['Wild Turkey','野火雞'],['Woodford Reserve','渥福'],['Jack Daniel’s','傑克丹尼'],['響','響'],['余市','余市'],['宮城峽','宮城峽'],['Johnnie Walker','約翰走路'],['Aberlour','亞伯樂'],['Cardhu','卡杜'],['The Singleton','蘇格登'],['Benriach','班瑞克'],['Glen Grant','格蘭冠'],['GlenAllachie','艾樂奇'],['Mortlach','慕赫'],['Deanston','汀士頓'],['Aberfeldy','艾柏迪'],['Edradour','艾德多爾'],['Old Pulteney','富特尼'],['Tomatin','湯瑪丁'],['Bladnoch','布萊德納克'],['Bruichladdich','布萊迪'],['Port Charlotte','波夏'],['Octomore','奧特摩'],['Ledaig','里爵'],['Jura','吉拉'],['Kilkerran','齊克倫'],['Glen Scotia','格蘭帝'],['Bushmills','布什米爾'],['Teeling','帝霖'],['Connemara','康尼馬拉'],['Four Roses','四玫瑰'],['Knob Creek','諾布溪'],['Eagle Rare','飛鷹'],['Bulleit','巴特'],['Michter’s','酩帝'],['Elijah Craig','愛利加'],['知多','知多'],['竹鶴','竹鶴'],['秩父','秩父'],['Chivas Regal','起瓦士'],['Monkey Shoulder','三隻猴子'],['Amrut','雅沐特'],['Paul John','保羅約翰'],['Starward','Starward']];
+const REG=['斯貝塞','高地','低地','艾雷島','島嶼區','坎貝爾鎮','愛爾蘭','美國','日本','台灣','其他'];
+const FL=['果香','花香','甜感','辛香','木質','煙燻'];
+const COL={'斯貝塞':'#6e2428','高地':'#56395f','低地':'#4c6434','艾雷島':'#21455a','島嶼區':'#29605d','坎貝爾鎮':'#67472a','愛爾蘭':'#2e5e3d','美國':'#86461d','日本':'#86364e','台灣':'#2a5482','其他':'#55545a'};
+/* 酒廠：品牌鍵 -> [創立年, 介紹] */
+const STORY={'Glenfiddich':[1887,'由 William Grant 家族創立並持續經營，是最早把單一麥芽推向全球市場的品牌之一。'],'The Macallan':[1824,'斯貝塞代表酒廠，以雪莉橡木桶熟成聞名，收藏市場能見度很高。'],'The Glenlivet':[1824,'格蘭利威地區早期取得合法執照的酒廠，風格細緻、帶熱帶水果香。'],'The Balvenie':[1892,'與格蘭菲迪同屬 William Grant 家族，保留部分傳統地板發麥，擅長換桶熟成。'],'Glenfarclas':[1836,'家族經營酒廠，以直火蒸餾和雪莉桶風格著稱。'],'Glenmorangie':[1843,'高地酒廠，使用很高的蒸餾器，酒質輕盈；也是換桶熟成的先行者。'],'The Dalmore':[1839,'高地酒廠，以雪莉桶帶來的橙皮與巧克力調性和鹿頭標誌聞名。'],'GlenDronach':[1826,'以西班牙雪莉桶熟成為招牌，風味濃郁。'],'Lagavulin':[1816,'艾雷島南岸酒廠，蒸餾慢，泥煤味厚實圓潤。'],'Laphroaig':[1815,'艾雷島南岸酒廠，藥水與海藻般的泥煤味辨識度極高。'],'Ardbeg':[1815,'艾雷島重泥煤代表，煙燻之外帶有明顯甜感與果香。'],'Bowmore':[1779,'艾雷島歷史最悠久的持照酒廠，泥煤程度中等。'],'Bunnahabhain':[1881,'位於艾雷島東北部，主力酒款幾乎不使用泥煤。'],'Caol Ila':[1846,'艾雷島產量很大的酒廠，煙燻清爽。'],'Kilchoman':[2005,'艾雷島的農莊型酒廠，部分大麥在自家農田種植。'],'Bruichladdich':[1881,'重視大麥產地，同時推出無泥煤與重泥煤系列。'],'Talisker':[1830,'天空島代表酒廠，以胡椒感和海洋氣息聞名。'],'Highland Park':[1798,'位於奧克尼群島，使用帶石楠植物的泥煤。'],'Springbank':[1828,'坎貝爾鎮家族酒廠，從發麥到裝瓶多在廠內完成。'],'Auchentoshan':[1823,'低地酒廠，堅持三次蒸餾，酒質輕柔。'],'Oban':[1794,'位於高地西岸港鎮，兼具果香與海風感。'],'山崎':[1923,'日本第一座麥芽威士忌蒸餾所，位於京都與大阪交界。'],'白州':[1973,'三得利在南阿爾卑斯山麓森林中的蒸餾所，風格清爽。'],'余市':[1934,'Nikka 創辦人竹鶴政孝在北海道建立的蒸餾所，以煤炭直火蒸餾聞名。'],'宮城峽':[1969,'Nikka 位於仙台的蒸餾所，風格比余市柔和。'],'秩父':[2008,'埼玉縣的小型蒸餾所，帶動日本新興酒廠風潮。'],'噶瑪蘭':[2005,'金車在宜蘭建立的酒廠，亞熱帶氣候讓熟成速度很快。'],'OMAR':[2008,'台酒南投酒廠推出的單一麥芽品牌，常以水果酒桶做變化。'],'Maker’s Mark':[1953,'肯塔基波本，配方以小麥取代裸麥，口感柔甜，紅色蠟封是特色。'],'Jack Daniel’s':[1866,'田納西州代表品牌，入桶前以楓木炭過濾。'],'Jameson':[1780,'愛爾蘭銷量很高的調和威士忌，三次蒸餾、口感輕柔。'],'Arran':[1995,'艾倫島上的新生代酒廠，果香明亮。'],'Jura':[1810,'位於人口稀少的吉拉島。'],'Glen Grant':[1840,'斯貝塞酒廠，以高瘦蒸餾器和淨化器做出清爽酒體。'],'Aberlour':[1879,'斯貝塞酒廠，波本桶與雪莉桶雙桶風格受歡迎。'],'Tomatin':[1897,'高地酒廠，風格柔和易飲。'],'Glengoyne':[1833,'高地南緣酒廠，不使用泥煤烘麥，蒸餾速度慢。']};
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),form=$('#form');
+let items=[],col=null,ready=false,editing={},photo='',tab='cellar',list='own',view='shelf',bm='all',brand='',limit=16,flt=new Set,want=new Set,cmp=[],shown='',uid=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const svgEl=(n,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const money=n=>'NT$ '+Math.round(n).toLocaleString('zh-TW');
+const btn=(t,f,c='btn sm')=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+const entry=n=>BOOK.find(b=>b[0]===n);
+const brandOf=n=>ZH.find(z=>n.toLowerCase().startsWith(z[0].toLowerCase()))||[n,n];
+const okPhoto=i=>i?.photo?.startsWith('data:image/');
+const ALIAS={'Lagavulin':'樂加維林 樂加','Laphroaig':'拉佛格','The Macallan':'macallan 麥卡倫','Ardbeg':'阿貝','Talisker':'大力斯可','Glenfiddich':'格蘭菲迪','The Glenlivet':'glenlivet','The Balvenie':'balvenie','The Dalmore':'dalmore','The Singleton':'singleton','Glenmorangie':'格蘭傑','Johnnie Walker':'約翰走路 紅牌 黑牌 綠牌 金牌 藍牌','山崎':'yamazaki','白州':'hakushu','響':'hibiki','余市':'yoichi','宮城峽':'miyagikyo','知多':'chita','秩父':'chichibu','伊知郎':'ichiro','噶瑪蘭':'kavalan','OMAR':'南投','角瓶':'kakubin','竹鶴':'taketsuru','Redbreast':'紅馥','Jura':'朱拉','Aberlour':'雅伯萊','GlenDronach':'格蘭多納','Kilchoman':'齊侯門','Jack Daniel’s':'傑克丹尼爾'};
+const norm=s=>s.toLowerCase().replace(/[\s’'.\-·]|年/g,'');
+const hay=b=>{const z=brandOf(b[0]);return norm([b[0],b[1],b[3],z[1],ALIAS[z[0]]||''].join(' '))};
+const hits=(b,q)=>q.replace(/([^\d\s.])(\d)/g,'$1 $2').split(/\s+/).every(w=>hay(b).includes(norm(w)));
+const abvText=v=>v?v+'%':'酒精度依批次';
+const flavOf=name=>[...(entry(name)?.[4]||'000000')].map(Number);
+
+const SHAPES=[
+ ['M31 30h18v20c0 14 23 16 23 36v92q0 10-10 10H18q-10 0-10-10V86c0-20 23-22 23-36Z',30,18],
+ ['M32 28h16v30q0 8 11 14t11 18v88q0 10-10 10H20q-10 0-10-10V90q0-12 11-18t11-14Z',31,18],
+ ['M29 34h22v14q0 6 13 9t13 13l-3 106q-1 12-13 12H19q-12 0-13-12L3 70q0-10 13-13t13-9Z',28,24],
+ ['M33 22h14v54c0 10 19 14 19 30v72q0 10-10 10H24q-10 0-10-10v-72c0-16 19-20 19-30Z',32,16],
+ ['M28 32h24v18c0 8 18 8 18 22v106q0 10-10 10H20q-10 0-10-10V72c0-14 18-14 18-22Z',27,26]];
+const seed=s=>[...s].reduce((a,x)=>(a*31+x.charCodeAt(0))%9973,7);
+function bottle(name,region){
+ const id='b'+(++uid),c=COL[region]||'#55545a';
+ const [hi,mid,lo]={'艾雷島':['#ffe0a0','#d99b3c','#8a540f'],'日本':['#ffd489','#dc962c','#8c520c'],'美國':['#f0a758','#b45a1c','#5a2206'],'愛爾蘭':['#ffe29a','#e0ab3e','#94620f'],'台灣':['#fdba66','#c66c20','#6e3007'],'高地':['#f5ad5c','#b5601c','#602a06']}[region]||['#ffc777','#c77b24','#6c3a08'];
+ const hit=ZH.find(z=>name.toLowerCase().startsWith(z[0].toLowerCase()));
+ const key=seed(hit?hit[0]:name),[P,cx,cw]=SHAPES[key%5],style=(key>>3)%3;
+ const age=(name.match(/(?:^| )(\d{1,2})(?!\d)/)||[])[1]||'';
+ const rest=(hit?name.slice(hit[0].length):'').replace(/(^| )\d{1,2}( 年)?(?!\d)/,' ').trim();
+ const paper=['#fffaec','#f7ecd2','#fdfcf7'][style];
+ const label=style===1
+  ?`<path d="M14 108q26-20 52 0v58q-26 10-52 0Z" fill="${paper}"/><path d="M17 110q23-16 46 0v53q-23 8-46 0Z" fill="none" stroke="#a8894a" stroke-width=".9"/>`
+  :`<rect x="12" y="100" width="56" height="70" rx="${style?0:3}" fill="${paper}"/><rect x="15" y="103" width="50" height="64" rx="${style?0:2}" fill="none" stroke="#a8894a" stroke-width=".9"/>${style===2?`<rect x="12" y="100" width="56" height="7" fill="${c}"/><rect x="12" y="166" width="56" height="4" fill="${c}"/>`:`<rect x="17" y="105" width="46" height="60" fill="none" stroke="#a8894a" stroke-width=".35"/>`}`;
+ const top=P.match(/^M\d+ (\d+)/)[1]-0;
+ const t=el('template');
+ t.innerHTML=`<svg class="bt" viewBox="0 0 80 200" aria-hidden="true"><defs>
+<linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${lo}"/><stop offset=".22" stop-color="${mid}"/><stop offset=".38" stop-color="${hi}"/><stop offset=".62" stop-color="${mid}"/><stop offset=".9" stop-color="${lo}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+<linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1002" stop-opacity=".45"/></linearGradient>
+<linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".35" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<clipPath id="${id}p"><path d="${P}"/></clipPath></defs>
+<ellipse cx="42" cy="191" rx="38" ry="6" fill="#4a3210" opacity=".22"/><ellipse cx="40" cy="189" rx="28" ry="3" fill="#2a1a04" opacity=".3"/>
+<g clip-path="url(#${id}p)"><rect width="80" height="200" fill="#e4eadc"/><rect y="${top+16}" width="80" height="170" fill="url(#${id}l)"/><rect y="${top+16}" width="80" height="170" fill="url(#${id}v)"/><ellipse cx="40" cy="${top+16}" rx="14" ry="2.2" fill="${hi}"/><rect y="180" width="80" height="10" fill="#fff" opacity=".16"/><path d="M12 184q28 7 56 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/><circle cx="${cx+5}" cy="${top+22}" r="1" fill="#fff" opacity=".6"/><circle cx="${cx+9}" cy="${top+26}" r=".7" fill="#fff" opacity=".5"/></g>
+<path d="${P}" fill="none" stroke="#4a2a0a" stroke-opacity=".55" stroke-width=".9"/>
+<rect x="${cx-1.5}" y="${top-1}" width="${cw+3}" height="5" rx="1.5" fill="#dfe6d8" stroke="#4a2a0a" stroke-opacity=".4" stroke-width=".6"/>
+<rect x="${cx}" y="${top-19}" width="${cw}" height="18" fill="${c}"/><rect x="${cx}" y="${top-19}" width="${cw}" height="18" fill="url(#${id}c)"/><rect x="${cx}" y="${top-6}" width="${cw}" height="1.6" fill="#e3c884"/><rect x="${cx}" y="${top-3.4}" width="${cw}" height=".8" fill="#e3c884"/>
+<rect x="${cx-1}" y="${top-26}" width="${cw+2}" height="8" rx="2.5" fill="#b98a52"/><rect x="${cx-1}" y="${top-26}" width="${cw+2}" height="8" rx="2.5" fill="url(#${id}c)"/>
+<g>${label}</g><rect x="12" y="104" width="56" height="62" fill="url(#${id}c)" opacity=".1"/>
+<g text-anchor="middle" font-weight="700" fill="#1d160d"><text x="40" y="${age?121:136}" font-size="11.5"></text><path d="M30 ${age?125.5:142}h20" stroke="#a8894a" stroke-width=".7"/><text x="40" y="148" font-size="25" font-weight="600" fill="${c}" font-family="Cormorant Garamond,serif">${age}</text><text x="40" y="${age?161:154}" font-size="6.5" letter-spacing=".3"></text></g>
+<path d="M15 96q-3 8-2 20v58" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/><path d="M19 100v70" stroke="#fff" stroke-width=".8" opacity=".35"/><path d="M66 104v66" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".25"/></svg>`;
+ const svg=t.content.firstChild,[t1,,t3]=svg.querySelectorAll('text');
+ const put=(e,v)=>{e.textContent=v;if([...v].reduce((a,x)=>a+(x.charCodeAt(0)>255?1:.6),0)*+e.getAttribute('font-size')>44){e.setAttribute('textLength',44);e.setAttribute('lengthAdjust','spacingAndGlyphs')}};
+ put(t1,hit?hit[1]:name.slice(0,6));put(t3,rest);
+ return svg;
+}
+function radar(a,b){
+ const s=svgEl('svg',{class:'rd',viewBox:'0 0 200 170',role:'img','aria-label':FL.map((n,i)=>n+' '+a[i]+(b?' 對 '+b[i]:'')).join('，')});
+ const pt=(i,d)=>[100+d*Math.sin(i*Math.PI/3),85-d*Math.cos(i*Math.PI/3)];
+ const poly=(f,attr)=>s.append(svgEl('polygon',{points:FL.map((_,i)=>pt(i,f(i)).join()).join(' '),...attr}));
+ [12,24,36,48,60].forEach(d=>poly(()=>d,{fill:'none',stroke:'#9a7a3540','stroke-width':.7}));
+ [[a,'#6e2428'],[b,'#24546b']].forEach(([v,c])=>v&&poly(i=>v[i]*12,{fill:c,'fill-opacity':.2,stroke:c,'stroke-width':1.6}));
+ FL.forEach((n,i)=>{const [x,y]=pt(i,75);s.append(svgEl('text',{x,y:y+4,'text-anchor':'middle','font-size':11,fill:'currentColor'},n))});
+ return s;
+}
+function art(i){
+ const own=okPhoto(i)?i:items.find(x=>x.name===i.name&&okPhoto(x));
+ return own?Object.assign(el('img'),{src:own.photo,alt:i.name}):bottle(i.name,i.region);
+}
+function frame(o,right){
+ const a=el('article','entry'),n=el('div','niche'),b=el('div','body'),r=el('div','region');
+ a.style.setProperty('--c',COL[o.region]||'#55545a');n.append(art(o));r.append(el('span','',o.region),el('em','',right||''));
+ b.append(r,el('h3','',o.name));a.append(n,b);return [a,b];
+}
+const fold=v=>{const d=el('details');d.append(el('summary','','風味圖'),radar(v));return d};
+const show=(...nodes)=>{$('#detbody').replaceChildren(...nodes);if(!$('#det').open)$('#det').showModal()};
+
+/* 儲存 */
+function local(){try{return JSON.parse(localStorage.getItem('cellar')||'[]')}catch(e){return[]}}
+function putLocal(a){localStorage.setItem('cellar',JSON.stringify(a));items=a;render()}
+async function save(it){const {id,...d}=it;if(col)await col.doc(id).set(d);else putLocal(local().filter(x=>x.id!==id).concat(it))}
+async function remove(id){if(col)await col.doc(id).delete();else putLocal(local().filter(x=>x.id!==id))}
+const fail=()=>{const n=$('#notice');n.hidden=false;n.textContent='儲存失敗，請稍後再試。'};
+
+/* 酒櫃 */
+function ownCard(i){
+ const [a,b]=frame(i,i.abv?i.abv+'%':'');
+ b.append(el('div','meta',[i.price!=null&&(i.status==='wish'?'預算 ':'')+money(i.price),i.qty>1&&i.qty+' 瓶',brandOf(i.name)[1]].filter(Boolean).join(' · ')));
+ if(i.score!=null){const s=el('div','score',i.score);s.append(el('small','',' / 100'));b.append(s)}
+ [['香',i.nose],['味',i.palate],['韻',i.finish]].forEach(([k,v])=>v&&b.append(el('div','note',k+'｜'+v)));
+ if(i.flav?.some(x=>x))b.append(fold(i.flav));
+ const acts=el('div','acts'),away=f=>()=>{$('#det').close();f()};
+ acts.append(btn('編輯',away(()=>open(i))),btn(i.photo?'換照片':'上傳實拍照',away(()=>{open(i);$('#file').click()})),btn('分享卡',()=>share(i)));
+ if(i.status==='wish')acts.append(btn('已入手',away(()=>open({...i,status:'own'}))));
+ const del=btn('刪除',()=>{if(del.dataset.sure){$('#det').close();remove(i.id).catch(fail)}else{del.dataset.sure=1;del.textContent='再按一次刪除';setTimeout(()=>{delete del.dataset.sure;del.textContent='刪除'},3000)}});
+ acts.append(del);b.append(acts);return a;
+}
+function share(i){
+ const p=el('div','poster');p.style.setProperty('--c',COL[i.region]||'#55545a');
+ p.append(el('p','eyebrow','The Amber Cellar'),art(i),el('h3','',i.name),el('p','',[i.region,i.abv&&i.abv+'%'].filter(Boolean).join(' · ')));
+ if(i.score!=null)p.append(el('div','score',i.score));
+ const f=i.flav?.some(x=>x)?i.flav:null;if(f)p.append(radar(f));
+ [['香氣',i.nose],['口感',i.palate],['尾韻',i.finish]].forEach(([k,v])=>v&&p.append(el('p','',k+'｜'+v)));
+ show(p,el('p','hint','截圖這張卡片就能分享。'));
+}
+function cellar(){
+ $$('[data-list]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.list===list));
+ $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ $('#views').hidden=list!=='own';
+ const q=$('#q').value.trim().toLowerCase(),r=$('#fr').value,s=$('#sort').value;
+ const rows=items.filter(i=>i.status===list&&(!r||i.region===r)&&[i.name,brandOf(i.name)[1],i.nose,i.palate,i.finish].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b[s]||0)-(a[s]||0));
+ const box=$('#cards'),sf=$('#shelf'),shelf=list==='own'&&view==='shelf'&&rows.length>0;box.textContent=sf.textContent='';box.hidden=shelf;sf.hidden=!shelf;
+ if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
+ if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
+ const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');crown.append(el('span','plate-title','THE COLLECTION'));cab.append(crown);
+ for(let k=0;k<rows.length;k+=per){const bay=el('div','bay');bay.style.setProperty('--n',per);
+  const part=rows.slice(k,k+per);
+  for(let j=0;j<per;j++){const i=part[j];
+   if(!i){const x=btn('',()=>open({}),'slot vacant');x.setAttribute('aria-label','新增酒款');x.disabled=!ready;x.append(el('b','','＋'));bay.append(x);continue}
+   const b=btn('',()=>show(ownCard(i)),'slot');b.setAttribute('aria-label',i.name);b.append(okPhoto(i)?Object.assign(el('img'),{src:i.photo,alt:''}):bottle(i.name,i.region),el('span','',i.name));bay.append(b)}
+  cab.append(bay)}
+ cab.append(el('div','base'));sf.append(cab);
+}
+
+/* 圖鑑 */
+function bookCard(b,extra){
+ const [name,region,abv,note,,ref]=b,o={name,region,abv},[a,body]=frame(o,abvText(abv));
+ if(extra)body.append(el('div','meta',extra));
+ body.append(el('div','note',note),fold(flavOf(name)));
+ if(ref)body.append(el('div','meta','參考價 約 '+money(ref)+(name.startsWith('Nikka From')?'／500ml':'／700ml')));
+ const acts=el('div','acts');
+ [['own','＋藏酒'],['wish','＋願望']].forEach(([s,t])=>{const has=items.some(i=>i.name===name&&i.status===s),x=btn(has?(s==='own'?'已在酒櫃':'已許願'):t,()=>open({...o,abv:abv||null,status:s,value:ref}));x.disabled=has||!ready;acts.append(x)});
+ const c=btn(cmp.includes(name)?'已選比較':'比較',()=>{cmp=cmp.includes(name)?cmp.filter(x=>x!==name):[...cmp,name].slice(-2);render()});
+ c.setAttribute('aria-pressed',cmp.includes(name));acts.append(c);body.append(acts);return a;
+}
+function book(){
+ $$('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===bm));
+ $$('#chips button').forEach((b,i)=>b.setAttribute('aria-pressed',flt.has(i)));
+ const q=$('#bq').value.trim().toLowerCase(),r=$('#br').value;
+ const rows=BOOK.filter(b=>(!r||b[1]===r)&&(!brand||brandOf(b[0])[0]===brand)&&[...flt].every(i=>+b[4][i]>=4)&&(!q||hits(b,q)));
+ const box=$('#bcards'),bl=$('#brands'),st=$('#story');box.textContent=bl.textContent=st.textContent='';
+ const grouping=bm==='brand'&&!brand;
+ if(brand){const z=brandOf(brand),info=STORY[brand],s=el('div','story');
+  s.append(btn('← 所有品牌',()=>{brand='';render()}),el('p','eyebrow',brand),el('h2','',z[1]),el('p','hint',[rows[0]?.[1],info&&'創立於 '+info[0]+' 年'].filter(Boolean).join(' · ')),el('p','',info?info[1]:'這個品牌的介紹尚未整理，以下是圖鑑收錄的酒款。'));st.append(s)}
+ bl.hidden=!grouping;box.hidden=grouping;
+ if(grouping){const g={};rows.forEach(b=>(g[brandOf(b[0])[0]]??=[]).push(b));
+  Object.entries(g).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>{const z=brandOf(k),x=btn('',()=>{brand=k;render();scrollTo(0,0)},'');x.append(el('b','',z[1]),el('i','',z[1]===k?'':k),el('span','',v[0][1]+' · '+v.length+' 款'));bl.append(x)})}
+ else rows.slice(0,limit).forEach(b=>box.append(bookCard(b)));
+ if(!rows.length){box.hidden=false;const e=el('div','empty','圖鑑裡沒有符合的酒款。'),raw=$('#bq').value.trim();
+  if(raw){const p=el('p');[['own','新增到藏酒'],['wish','加到願望']].forEach(([s,l])=>{const x=btn(l,()=>open({name:raw,status:s}));x.disabled=!ready;p.append(x,' ')});e.append(el('p','','直接把「'+raw+'」記下來：'),p)}box.append(e)}
+ $('#more').hidden=grouping||rows.length<=limit;$('#more').textContent='顯示更多（'+(rows.length-limit)+'）';
+}
+function compare(){
+ const [x,y]=cmp.map(entry),g=el('div','vs');
+ const pair=(f,c='')=>[x,y].forEach((b,i)=>{const d=el('div',(i?'b ':'a ')+c);d.append(f(b));g.append(d)});
+ pair(b=>bottle(b[0],b[1]),'art');pair(b=>b[0]);pair(b=>b[1]);pair(b=>abvText(b[2]));pair(b=>b[3]);pair(b=>b[5]?'約 '+money(b[5]):'無參考價');
+ show(el('h2','','並排比較'),g,radar(flavOf(x[0]),flavOf(y[0])),el('p','hint','紅色是左邊、藍色是右邊。'));
+}
+
+/* 推薦 */
+let pm='taste',page=0,advice=[];
+const ageOf=n=>+(n.match(/(?:^| )(\d{1,2})(?!\d)/)||[])[1]||0;
+function profile(){
+ const rated=items.filter(i=>i.status==='own').map(i=>({f:i.flav?.some(x=>x)?i.flav:flavOf(i.name),w:Math.max(1,(i.score??75)-55)})).filter(x=>x.f.some(n=>n));
+ if(want.size)return FL.map((_,i)=>want.has(i)?5:2);
+ if(!rated.length)return null;
+ const w=rated.reduce((a,x)=>a+x.w,0);return FL.map((_,i)=>rated.reduce((a,x)=>a+x.f[i]*x.w,0)/w);
+}
+function near(b,goal){const f=flavOf(b[0]);return Math.max(0,Math.round(100-Math.hypot(...f.map((v,i)=>(v-goal[i])*(want.has(i)?1.8:1)))*9))}
+function shared(b,goal){const f=flavOf(b[0]);return FL.map((n,i)=>[n,Math.min(f[i],goal[i])]).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[0]).join('、')}
+function candidates(){
+ const have=new Set(items.map(i=>i.name)),own=items.filter(i=>i.status==='own'),goal=profile();
+ const free=BOOK.filter(b=>!have.has(b[0]));
+ if(pm==='series'){
+  const mine={};own.forEach(i=>{const k=brandOf(i.name)[0];(mine[k]??=[]).push(i)});
+  const out=free.filter(b=>mine[brandOf(b[0])[0]]).map(b=>{const z=brandOf(b[0]),m=mine[z[0]],age=ageOf(b[0]),top=Math.max(...m.map(i=>ageOf(i.name)));
+   const why=age&&top?(age>top?'比你的 '+top+' 年更高年份':'同品牌的 '+age+' 年'):'同品牌的另一種風格';
+   return {b,why:'已收 '+z[1]+' '+m.length+' 款 · '+why,rank:age&&top?Math.abs(age-top)+(age<top?5:0):20}});
+  return {list:out.sort((a,c)=>a.rank-c.rank),note:own.length?'依你已收藏的品牌，從年份最接近的往上排。':'先新增藏酒，才能幫你補齊系列。'};
+ }
+ if(!goal)return {list:[],note:'還沒有風味紀錄。先點選上面喜歡的風味吧。'};
+ if(pm==='explore'){
+  const seen=new Set(own.map(i=>i.region));
+  const by={};free.filter(b=>!seen.has(b[1])&&b[1]!=='其他').forEach(b=>(by[b[1]]??=[]).push(b));
+  Object.values(by).forEach(v=>v.sort((a,c)=>near(c,goal)-near(a,goal)));
+  const list=[];for(let k=0;k<6;k++)Object.entries(by).sort((a,c)=>near(c[1][0],goal)-near(a[1][0],goal)).forEach(([reg,v])=>v[k]&&list.push({b:v[k],why:'你還沒收過'+reg+' · 相近度 '+near(v[k],goal)+'%'}));
+  return {list,note:'挑你酒櫃裡還沒有的產區，每區先給最接近口味的一支。'};
+ }
+ const count={},list=free.map(b=>[b,near(b,goal)]).sort((a,c)=>c[1]-a[1]).filter(([b])=>{const k=brandOf(b[0])[0];return (count[k]=(count[k]||0)+1)<=2}).map(([b,m])=>({b,why:'相近度 '+m+'% · 共通點：'+shared(b,goal)}));
+ return {list,note:want.size?'依你點選的風味推薦，同品牌最多兩款。':'依藏酒風味推算，評分高的影響較大。'};
+}
+function pick(){
+ $$('#taste button').forEach((b,i)=>b.setAttribute('aria-pressed',want.has(i)));
+ $$('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===pm));
+ $('#taste').hidden=pm==='series';
+ const {list,note}=candidates();$('#why').textContent=note;
+ const box=$('#picks');box.textContent='';
+ if(page*5>=list.length)page=0;
+ list.slice(page*5,page*5+5).forEach(x=>box.append(bookCard(x.b,x.why)));
+ if(!list.length&&profile())box.append(el('div','empty','這個分類暫時沒有可推薦的酒款。'));
+ $('#reroll').hidden=list.length<=5;
+ const ad=$('#advice');ad.textContent='';advice.forEach(x=>ad.append(bookCard(x.b,x.why)));
+}
+async function consult(text){
+ if(!sample||!text)return;
+ const b=$('#askbtn'),msg=$('#askmsg');if(b.disabled)return;b.disabled=true;msg.textContent='顧問正在挑酒…';
+ try{
+  const mine=items.map(i=>i.name+(i.status==='wish'?'（願望）':i.score!=null?'（'+i.score+'分）':'')).join('；')||'尚無';
+  const res=await sample.json('你是威士忌顧問。使用者需求：'+JSON.stringify(text)+'。他的收藏：'+mine+'。只能從以下圖鑑挑 3 款他還沒有的，名稱要完全一致：'+BOOK.map(x=>x[0]+(x[5]?'[約NT$'+x[5]+']':'')).join('；')+'。回傳 JSON：{"note":"一句繁體中文總結","picks":[{"name":"","why":"40字內繁體中文理由，沒有標價格的酒不要寫出價格數字"}]}');
+  advice=(res?.picks||[]).map(p=>({b:entry(p.name),why:'顧問：'+String(p.why||'').slice(0,80)})).filter(x=>x.b).slice(0,3);
+  msg.textContent=advice.length?String(res.note||'').slice(0,100)+' 價格與供貨請以店家為準。':'這次沒挑到合適的，換個說法試試。';
+  render();
+ }catch(x){msg.textContent=x?.code==='not_granted'?'需要你同意使用 Claude 才能詢問顧問。':x?.code==='rate_limited'?'詢問太頻繁，請稍後再試。':'顧問暫時沒有回應，請再試一次。'}
+ finally{b.disabled=false}
+}
+
+/* 帳簿 */
+function panel(t){const p=el('div','panel');p.append(el('h3','',t));return p}
+function stats(){
+ const box=$('#stats');box.textContent='';
+ const own=items.filter(i=>i.status==='own'),n=i=>i.qty||1,val=i=>(i.value??i.price??0)*n(i),sum=f=>own.reduce((t,i)=>t+f(i),0);
+ if(!own.length){box.append(el('div','empty','新增藏酒後，這裡會顯示帳簿。'));return}
+ const gain=sum(i=>i.price!=null&&i.value!=null?(i.value-i.price)*n(i):0),rated=own.filter(i=>i.score!=null),t=el('div','tiles');
+ [['總瓶數',sum(n)],['總花費',money(sum(i=>(i.price||0)*n(i)))],['估計總值',money(sum(val))],['估價增減',(gain>0?'+':gain<0?'−':'')+money(Math.abs(gain))],['平均評分',rated.length?(rated.reduce((a,i)=>a+i.score,0)/rated.length).toFixed(1):'—']].forEach(([k,v])=>{const c=el('div');c.append(el('b','',v),el('span','',k));t.append(c)});
+ box.append(t);
+ const todo=own.filter(i=>i.value==null&&entry(i.name)?.[5]);
+ if(todo.length){const p=el('p');p.style.textAlign='center';const b=btn('幫我估價（'+todo.length+' 款）',async()=>{b.disabled=true;try{for(const i of todo)await save({...i,value:entry(i.name)[5]})}catch(e){fail()}},'btn solid');p.append(b);box.append(p)}
+ const g={};own.forEach(i=>{g[i.region]??=[0,0];g[i.region][0]+=n(i);g[i.region][1]+=val(i)});
+ const rows=Object.entries(g).sort((a,b)=>b[1][0]-a[1][0]),total=sum(n),d=panel('產區分布'),svg=svgEl('svg',{viewBox:'0 0 120 120',role:'img','aria-label':'各產區瓶數比例'}),leg=el('div','legend');let off=0;
+ rows.forEach(([k,[c]])=>{const pc=c/total*100;svg.append(svgEl('circle',{cx:60,cy:60,r:48,fill:'none',stroke:COL[k],'stroke-width':13,pathLength:100,'stroke-dasharray':pc+' '+(100-pc),'stroke-dashoffset':-off,transform:'rotate(-90 60 60)'}));off+=pc;const s=el('span','',k+' '+Math.round(pc)+'%');s.style.setProperty('--c',COL[k]);leg.append(s)});
+ svg.append(svgEl('text',{x:60,y:69,'text-anchor':'middle','font-size':28,'font-family':'Cormorant Garamond,serif',fill:'currentColor'},total));d.append(svg,leg);box.append(d);
+ const f=own.filter(i=>i.flav?.some(x=>x));
+ if(f.length){const p=panel('我的風味輪廓');p.append(radar(FL.map((_,k)=>Math.round(f.reduce((a,i)=>a+i.flav[k],0)/f.length*10)/10)));box.append(p)}
+ if(rated.length){const p=panel('評分排行');[...rated].sort((a,b)=>b.score-a.score).slice(0,5).forEach((i,k)=>{const r=el('div','line');r.append(el('b','',k+1),el('span','',i.name),el('em','',i.score));p.append(r)});box.append(p)}
+ const p=panel('各產區估計價值'),max=Math.max(1,...rows.map(x=>x[1][1]));
+ rows.forEach(([k,[c,v]])=>{const r=el('div','line'),bar=el('i');bar.style.width=v/max*100+'%';r.append(el('b','',c),el('span','',k),el('span','',money(v)),bar);p.append(r)});
+ box.append(p,el('p','hint','參考價為 2026 年 12 月查詢台灣通路與比價網的概略數字，不是回收價。未填估價時以購入價計算。'));
+}
+
+function render(){
+ $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+ ['cellar','book','pick','stats'].forEach(t=>$('#s-'+t).hidden=t!==tab);
+ $('#hero').hidden=tab!=='cellar';$('#add').disabled=!ready;
+ const own=items.filter(i=>i.status==='own'),sm=$('#summary');sm.textContent='';
+ [['藏酒',own.reduce((t,i)=>t+(i.qty||1),0)],['願望',items.length-own.length],['圖鑑',BOOK.length]].forEach(([k,v])=>{const c=el('div');c.append(el('b','',ready?v:'—'),el('span','',k));sm.append(c)});
+ ({cellar,book,pick,stats})[tab]();
+ $('#tray').hidden=tab!=='book'&&tab!=='pick'||!cmp.length;$('#trayText').textContent=cmp.length<2?'已選 1 款，再選一款':'已選 2 款';$('#go').hidden=cmp.length<2;
+ const key=tab+list+view+bm+brand+pm+page;if(ready&&key!==shown){shown=key;const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');setTimeout(()=>m.classList.remove('enter'),1100)}
+}
+
+/* 表單 */
+function open(it){
+ editing=it;form.reset();$('#err').textContent='';$('#refmsg').textContent='';$('#scanmsg').textContent='';$('#dt').textContent=it.id?'編輯酒款':'新增酒款';
+ for(const f of form.elements)if(f.name&&it[f.name]!=null)f.value=it[f.name];
+ if(!it.status)form.elements.status.value=list;
+ photo=it.photo||'';showPhoto();$('#file').value='';
+ FL.forEach((n,i)=>{const x=$('#f'+i);x.value=it.flav?.[i]||0;x.nextSibling.textContent=x.value});
+ $('#dlg').showModal();
+}
+function showPhoto(){const p=$('#prev');p.hidden=$('#nophoto').hidden=!photo;if(photo)p.src=photo}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form)),num=v=>v===''?null:Number(v);
+ if(!f.name.trim()){$('#err').textContent='請輸入酒名';return}
+ const it={...f,name:f.name.trim(),abv:num(f.abv),qty:num(f.qty)||1,price:num(f.price),value:num(f.value),score:num(f.score),photo,flav:FL.map((_,i)=>+$('#f'+i).value),id:editing.id||'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:editing.at||Date.now()};
+ $('#save').disabled=true;
+ try{await save(it);$('#dlg').close()}catch(x){$('#err').textContent='儲存失敗，請再試一次。'}
+ $('#save').disabled=false;
+};
+FL.forEach((n,i)=>{const row=el('div','fl'),x=el('input'),o=el('span','','0');x.type='range';x.min=0;x.max=5;x.id='f'+i;x.setAttribute('aria-label',n);x.oninput=()=>o.textContent=x.value;row.append(el('span','',n),x,o);$('#flav').append(row);
+ $('#chips').append(btn(n,()=>{flt.has(i)?flt.delete(i):flt.add(i);limit=16;render()}));
+ $('#taste').append(btn('喜歡'+n,()=>{want.has(i)?want.delete(i):want.add(i);page=0;render()}))});
+[$('#fr'),$('#br')].forEach(s=>s.add(new Option('全部產區','')));
+REG.forEach(r=>[$('#fr'),$('#br'),form.elements.region].forEach(s=>s.add(new Option(r,r))));
+$('#ref').onclick=()=>{const b=entry(form.elements.name.value.trim());if(b?.[5]){form.elements.value.value=b[5];$('#refmsg').textContent='已帶入，可自行修改'}else $('#refmsg').textContent='這支沒有參考價，請自行填寫'};
+$('#nophoto').onclick=()=>{photo='';$('#file').value='';showPhoto()};
+$('#file').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;
+ const u=URL.createObjectURL(file),img=new Image();$('#save').disabled=true;
+ const done=()=>{URL.revokeObjectURL(u);$('#save').disabled=false};
+ img.onload=()=>{const k=Math.min(1,480/Math.max(img.width,img.height)),c=el('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);showPhoto();done()};
+ img.onerror=()=>{$('#err').textContent='這張照片讀不出來，請換 JPG 或 PNG。';done()};
+ img.src=u;
+};
+$('#cancel').onclick=()=>$('#dlg').close();
+$('[data-close]').onclick=()=>$('#det').close();
+$('#add').onclick=()=>open({});
+$('#go').onclick=compare;
+$$('[data-pm]').forEach(b=>b.onclick=()=>{pm=b.dataset.pm;page=0;render()});
+$('#reroll').onclick=()=>{page++;render()};
+$('#ask').onsubmit=e=>{e.preventDefault();consult($('#want').value.trim())};
+['送禮用，兩千元左右','想入門泥煤味','適合做 Highball','挑一支值得慶祝的'].forEach(x=>$('#ideas').append(btn(x,()=>{$('#want').value=x;consult(x)})));
+$('#clr').onclick=()=>{cmp=[];render()};
+$$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+$$('[data-list]').forEach(b=>b.onclick=()=>{list=b.dataset.list;render()});
+$$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+$$('[data-bm]').forEach(b=>b.onclick=()=>{bm=b.dataset.bm;brand='';limit=16;render()});
+['q','fr','sort'].forEach(i=>$('#'+i).oninput=render);['bq','br'].forEach(i=>$('#'+i).oninput=()=>{limit=16;render()});
+$('#more').onclick=()=>{limit+=16;render()};
+let narrow=innerWidth<560;addEventListener('resize',()=>{if(narrow!==(innerWidth<560)){narrow=!narrow;render()}});
+render();
+
+/* 拍照辨識 */
+let sample=null,scanning=false;
+const shrink=(file,max)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=el('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};img.onerror=()=>{URL.revokeObjectURL(u);no({code:'bad_image'})};img.src=u});
+const say=t=>{const n=$('#notice');n.hidden=!t;n.textContent=t};
+$('#scan').onclick=()=>{$('#snap').value='';$('#snap').click()};
+$('#snap').onchange=async e=>{
+ const file=e.target.files[0];if(!file||scanning)return;
+ const b=$('#scan');scanning=true;b.disabled=true;b.textContent='辨識中…';say('正在看酒標，大約需要幾秒。');
+ try{
+  const big=await shrink(file,1280),small=await shrink(file,480);
+  const blob=await new Promise(ok=>big.toBlob(ok,'image/jpeg',.85));
+  const res=await sample.json('這是一張酒瓶或酒盒的照片。只依照片上看得到的文字與外觀辨識是哪一款威士忌，不要猜測看不清楚的年份或版本。只回傳 JSON：{"found":true或false,"name":"酒款名稱","catalog":"下列清單中完全相符的名稱，沒有完全相符就填 null","region":"'+REG.join('|')+'之一","abv":酒標上看得到的酒精濃度數字或 null,"sure":只有品牌、年份、版本都清楚可讀才是 true}。清單：'+BOOK.map(x=>x[0]).join('；'),{images:[blob]});
+  say('');
+  if(!res?.found||typeof res.name!=='string'){say('認不出是哪支酒。請對準正面酒標、避開反光再拍一次，或按「手動」新增。');return}
+  const hit=entry(res.catalog),abv=Number(res.abv)||hit?.[2]||null;
+  open({name:hit?hit[0]:res.name.slice(0,80),region:hit?hit[1]:REG.includes(res.region)?res.region:'其他',abv,value:hit?.[5]??null,status:list,photo:small.toDataURL('image/jpeg',.75)});
+  $('#scanmsg').textContent=(res.sure===true?'辨識完成。':'不太確定，請特別核對酒名和年份。')+'確認後按儲存。'+(hit?'':'（圖鑑沒有這款）');
+ }catch(x){say(x?.code==='not_granted'?'需要你同意使用 Claude 才能辨識照片。':x?.code==='rate_limited'?'辨識次數太頻繁，請稍後再試。':x?.code==='bad_image'?'這張照片讀不出來，請換 JPG 或 PNG。':'辨識失敗，請再試一次或手動新增。')}
+ finally{scanning=false;b.disabled=false;b.textContent='拍照辨識'}
+};
+(async()=>{try{const s=window.claude&&await claude.use('sample');if(s&&(await s.limits()).images){sample=s;$('#scan').hidden=false;$('#advisor').hidden=false}}catch(e){}})();
+
+function useLocal(){col=null;items=local();ready=true;$('#notice').hidden=false;$('#notice').textContent='目前資料只存在這台裝置的瀏覽器裡。';render()}
+(async()=>{
+ let db=null,user=null;
+ try{if(window.claude){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
+ const id=db&&user?await user.id().catch(()=>null):null;
+ if(!id)return useLocal();
+ col=db.collection('data/users/'+id);
+ const timer=setTimeout(()=>{$('#notice').textContent='讀取較慢，請稍候或重新開啟頁面。'},10000);
+ col.onSnapshot(s=>{clearTimeout(timer);items=s.docs.map(d=>({...d.data(),id:d.id}));ready=true;$('#notice').hidden=true;render()},()=>{clearTimeout(timer);$('#notice').textContent='無法讀取收藏資料，請重新開啟頁面。'});
+})();
+</script>
+</body>
+</html>
