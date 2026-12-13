@@ -235,6 +235,7 @@ header .htitle h1{font-family:'CoverBrush','Noto Serif TC',serif;font-weight:400
 .detail p{margin:6px 0;line-height:1.8}.detail .lead{font-size:15px}
 .detail dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:10px 0}.detail dt{color:var(--mute)}.detail dd{margin:0}
 .detail .rd{display:block;max-width:240px;width:100%;margin:auto}
+#backup{margin-top:18px;text-align:center}.bk{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -278,6 +279,9 @@ header .htitle h1{font-family:'CoverBrush','Noto Serif TC',serif;font-weight:400
 <section id="s-stats" hidden>
 <div class="head"><div><p class="eyebrow">The Ledger</p><h2>收藏帳簿</h2></div></div>
 <div id="stats"></div>
+<div class="panel" id="backup"><h3>備份與還原</h3><p class="hint">換手機或清除瀏覽器資料前，先存一份備份檔。</p>
+<p class="bk"><button type="button" class="btn solid" id="bkout">下載備份</button><button type="button" class="btn" id="bkin">匯入備份</button></p>
+<input type="file" id="bkfile" accept=".json,application/json" hidden><p class="hint" id="bkmsg" role="status"></p></div>
 </section>
 </main>
 </div>
@@ -748,6 +752,36 @@ $('#hscan').onclick=()=>{if(ready)$('#scan').click()};
 $('#hbook').onclick=()=>$('[data-tab=book]').click();
 (async()=>{try{const s=window.claude&&await claude.use('sample');if(s&&(await s.limits()).images){sample=s;$('#advisor').hidden=false}}catch(e){}})();
 
+// ---- 備份與還原
+async function saveFile(filename,data){
+ if(window.claude){const d=await claude.use('downloads');if(!d)throw new Error('nodl');await d.save({filename,data});return}
+ const u=URL.createObjectURL(data),a=Object.assign(el('a'),{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+const bkSay=t=>$('#bkmsg').textContent=t;
+$('#bkout').onclick=async()=>{
+ if(!ready)return;if(!items.length){bkSay('目前還沒有藏酒可以備份。');return}
+ const day=new Date().toLocaleDateString('sv');
+ try{await saveFile('amber-cellar-backup-'+day+'.json',new Blob([JSON.stringify({app:'amber-cellar',v:1,items})],{type:'application/json'}));bkSay('已產生備份檔（'+items.length+' 筆），請存到「檔案」或雲端硬碟。')}
+ catch(e){if(e?.code!=='declined')bkSay('備份沒有完成，請用 Safari 或 Chrome 開啟再試。')}
+};
+// 備份檔是外來資料，只收認得的欄位
+function clean(x){
+ if(!x||typeof x.name!=='string'||!x.name.trim())return null;
+ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:null;
+ return {id:/^[\w-]{1,64}$/.test(x.id)?x.id:'r'+Math.random().toString(36).slice(2,12),name:x.name.trim().slice(0,80),region:REG.includes(x.region)?x.region:'其他',status:x.status==='wish'?'wish':'own',
+  abv:num(x.abv),qty:num(x.qty)||1,price:num(x.price),value:num(x.value),score:num(x.score)==null?null:Math.min(100,x.score),nose:str(x.nose,500),palate:str(x.palate,500),finish:str(x.finish,500),
+  flav:[0,1,2,3,4,5].map(i=>Math.min(5,num(x.flav?.[i])||0)),photo:str(x.photo,900000).startsWith('data:image/')?x.photo:'',at:num(x.at)||Date.now()};
+}
+$('#bkin').onclick=()=>{$('#bkfile').value='';$('#bkfile').click()};
+$('#bkfile').onchange=async e=>{
+ const file=e.target.files[0];if(!file||!ready)return;
+ let rows;
+ try{const d=JSON.parse(await file.text());if(d.app!=='amber-cellar'||!Array.isArray(d.items))throw 0;rows=d.items.map(clean).filter(Boolean)}
+ catch(x){bkSay('這不是琥珀藏酒閣的備份檔（.json）。Excel 清單不能用來還原。');return}
+ let n=0;
+ try{for(const it of rows){await save(it);n++;bkSay('還原中… '+n+'／'+rows.length)}bkSay('已還原 '+n+' 筆。原本的資料保留，相同的酒款以備份內容為準。')}
+ catch(x){bkSay('只還原了 '+n+' 筆，儲存空間可能不足。')}
+};
 function useLocal(){col=null;items=local();ready=true;$('#notice').hidden=false;$('#notice').textContent='目前資料只存在這台裝置的瀏覽器裡。';render()}
 (async()=>{
  let db=null,user=null;
