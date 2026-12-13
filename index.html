@@ -873,12 +873,38 @@ $('#bkfile').onchange=async e=>{
  try{for(const it of rows){await save(it);n++;bkSay('還原中… '+n+'／'+rows.length)}bkSay('已還原 '+n+' 筆。原本的資料保留，相同的酒款以備份內容為準。')}
  catch(x){bkSay('只還原了 '+n+' 筆，儲存空間可能不足。')}
 };
+/* 雲端同步（GitHub 版）：有 sync.json 才啟用 */
+function note(text,label,fn){const n=$('#notice');n.hidden=false;n.textContent=text;if(label)n.append(' ',btn(label,fn,'btn'))}
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function cloud(){
+ const res=await fetch('sync.json',{cache:'no-store'}).catch(()=>null);
+ if(!res||!res.ok)return;
+ const cfg=await res.json();if(!cfg.apiKey)return;
+ for(const m of ['app','auth','firestore'])await script('https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-'+m+'-compat.js');
+ firebase.initializeApp(cfg);
+ const auth=firebase.auth(),db=firebase.firestore();db.settings({ignoreUndefinedProperties:true,merge:true});
+ let stop=null;
+ const signIn=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>note('登入沒有完成。請用 Safari 或 Chrome 開啟（LINE 裡面無法登入）。','再登入一次',signIn));
+ auth.onAuthStateChanged(u=>{
+  if(stop){stop();stop=null}
+  if(!u){useLocal();note('登入後，每支手機看到的收藏都一樣。','用 Google 登入',signIn);return}
+  const c=db.collection('cellar');let moved=false;col=null;ready=false;note('讀取雲端收藏中…');
+  stop=c.onSnapshot({includeMetadataChanges:true},async s=>{
+   col=c;setItems(s.docs.map(d=>({...d.data(),id:d.id})));ready=true;render();
+   note('已同步 · '+u.email,'登出',()=>auth.signOut());
+   if(moved||s.metadata.fromCache)return;moved=true;
+   /* 這台裝置登入前存的資料搬上雲端 */
+   const mine=local(),have=new Set(s.docs.map(d=>d.id));if(!mine.length)return;
+   try{for(const {id,...d} of mine)if(!have.has(id))await c.doc(id).set(d);localStorage.removeItem('cellar')}catch(e){note('這台裝置的舊資料沒有全部上傳，下次開啟會再試。')}
+  },()=>{useLocal();note(u.email+' 沒有這個酒櫃的權限。','換帳號',()=>auth.signOut())});
+ });
+}
 function useLocal(){col=null;setItems(local());ready=true;$('#notice').hidden=false;$('#notice').textContent='目前資料只存在這台裝置的瀏覽器裡。';render()}
 (async()=>{
  let db=null,user=null;
  try{if(window.claude){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
  const id=db&&user?await user.id().catch(()=>null):null;
- if(!id)return useLocal();
+ if(!id){useLocal();if(!window.claude)cloud().catch(()=>note('雲端同步暫時連不上，資料先存在這台裝置。'));return}
  col=db.collection('data/users/'+id);
  const timer=setTimeout(()=>{$('#notice').textContent='讀取較慢，請稍候或重新開啟頁面。'},10000);
  col.onSnapshot(s=>{clearTimeout(timer);setItems(s.docs.map(d=>({...d.data(),id:d.id})));ready=true;$('#notice').hidden=true;render()},()=>{clearTimeout(timer);$('#notice').textContent='無法讀取收藏資料，請重新開啟頁面。'});
