@@ -887,7 +887,8 @@ async function cloud(){
  firebase.initializeApp(cfg);
  const auth=firebase.auth(),db=firebase.firestore();db.settings({ignoreUndefinedProperties:true,merge:true});
  let stop=null;
- const signIn=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>note('登入沒有完成。請用 Safari 或 Chrome 開啟（LINE 裡面無法登入）。','再登入一次',signIn));
+ const why={'auth/popup-blocked':'瀏覽器擋住了登入視窗。請到手機「設定」的 Safari，關掉「阻擋彈出式視窗」。','auth/popup-closed-by-user':'登入視窗被關掉了，請等帳號選完再回來。','auth/cancelled-popup-request':'按太多次了，請按一次就好。','auth/unauthorized-domain':'這個網址還沒加入授權網域。','auth/web-storage-unsupported':'瀏覽器封鎖了儲存功能，請關掉私密瀏覽。'};
+ const signIn=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>note('登入沒有完成。'+(why[e.code]||'請用 Safari 或 Chrome 開啟。')+'（代碼 '+(e.code||e.message)+'）','再登入一次',signIn));
  auth.onAuthStateChanged(u=>{
   if(stop){stop();stop=null}
   if(!u){useLocal();note('登入後，每支手機看到的收藏都一樣。','用 Google 登入',signIn);return}
