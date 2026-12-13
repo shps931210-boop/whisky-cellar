@@ -287,7 +287,7 @@ header .htitle h1{font-family:'CoverBrush','Noto Serif TC',serif;font-weight:400
 </div>
 
 <div id="tray" hidden><span id="trayText"></span><button class="btn sm" id="go">開始比較</button><button class="btn sm" id="clr">清除</button></div>
-<nav role="tablist"><button role="tab" data-tab="cellar">酒櫃<i>Cellar</i></button><button role="tab" data-tab="book">圖鑑<i>Catalogue</i></button><button role="tab" data-tab="pick">推薦<i>Discover</i></button><button role="tab" data-tab="stats">帳簿<i>Ledger</i></button></nav>
+<nav role="tablist"><button type="button" id="home">首頁<i>Home</i></button><button role="tab" data-tab="cellar">酒櫃<i>Cellar</i></button><button role="tab" data-tab="book">圖鑑<i>Catalogue</i></button><button role="tab" data-tab="pick">推薦<i>Discover</i></button><button role="tab" data-tab="stats">帳簿<i>Ledger</i></button></nav>
 
 <dialog id="det" aria-label="內容"><div id="detbody"></div><div class="foot"><button class="btn sm" data-close>關閉</button></div></dialog>
 
@@ -606,7 +606,7 @@ function stats(){
 }
 
 function render(){
- $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+ $$('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
  ['cellar','book','pick','stats'].forEach(t=>$('#s-'+t).hidden=t!==tab);
  $('#hero').hidden=tab!=='cellar';$('#add').disabled=!ready;
  const own=items.filter(i=>i.status==='own'),sm=$('#summary');sm.textContent='';
@@ -660,7 +660,8 @@ $('#reroll').onclick=()=>{page++;render()};
 $('#ask').onsubmit=e=>{e.preventDefault();consult($('#want').value.trim())};
 ['送禮用，兩千元左右','想入門泥煤味','適合做 Highball','挑一支值得慶祝的'].forEach(x=>$('#ideas').append(btn(x,()=>{$('#want').value=x;consult(x)})));
 $('#clr').onclick=()=>{cmp=[];render()};
-$$('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+$$('nav [data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+$('#home').onclick=()=>$('[data-tab=cellar]').click();
 $$('[data-list]').forEach(b=>b.onclick=()=>{list=b.dataset.list;render()});
 $$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 $$('[data-bm]').forEach(b=>b.onclick=()=>{bm=b.dataset.bm;brand='';limit=16;render()});
