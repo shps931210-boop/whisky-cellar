@@ -188,6 +188,13 @@ header .htitle h1{font-size:clamp(34px,6vw,84px);text-indent:0;white-space:nowra
 #glist button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:4px 2px;border-bottom:1px solid var(--line)}
 #glist svg{width:34px;flex:none}#glist small{display:block;color:var(--mute)}
 #gq{margin:10px 0}
+.tier{padding:10px 0 6px;text-align:center;font-size:12px;letter-spacing:.3em;text-indent:.3em;font-weight:700;color:#2a1a04;text-shadow:0 1px 0 #fff8}
+.cabinet .tier+.bay{border-top:0;border-image:none}
+.tiles.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles.key>div:last-child{grid-column:auto}.tiles.key>div{padding-inline:2px}.tiles.key b{font-size:clamp(17px,5vw,28px);white-space:nowrap}.tiles.key span{letter-spacing:0;font-size:11px}
+.count{text-align:center;color:var(--mute);margin:14px 0 6px}
+#notes{margin-top:14px;border-block:1px solid var(--line);padding:10px 0}
+#notes summary{cursor:pointer;color:var(--gold);letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -255,11 +262,13 @@ header .htitle h1{font-size:clamp(34px,6vw,84px);text-indent:0;white-space:nowra
 </div>
 <p style="margin:8px 0 0"><button type="button" class="btn sm" id="ref">帶入參考市價</button> <small id="refmsg"></small></p>
 <label>照片<input type="file" id="file" accept="image/*"></label><img id="prev" alt="酒款照片預覽" hidden><button type="button" class="btn sm" id="nophoto" hidden>移除照片</button>
+<details id="notes"><summary>品飲筆記與評分（選填）</summary>
 <label>風味強度（0–5）</label><div id="flav"></div>
 <label>評分（0–100）<input name="score" type="number" min="0" max="100"></label>
 <label>香氣<textarea name="nose" rows="2" maxlength="500"></textarea></label>
 <label>口感<textarea name="palate" rows="2" maxlength="500"></textarea></label>
 <label>尾韻<textarea name="finish" rows="2" maxlength="500"></textarea></label>
+</details>
 <p id="err" style="color:var(--wine)" role="alert"></p>
 <div class="foot"><button type="button" class="btn" id="cancel">取消</button><button class="btn solid" id="save">儲存</button></div>
 </form>
@@ -377,12 +386,16 @@ function cellar(){
  if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
  if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
  const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');crown.append(el('span','plate-title','THE COLLECTION'));cab.append(crown);
- for(let k=0;k<rows.length;k+=per){const bay=el('div','bay');bay.style.setProperty('--n',per);
-  const part=rows.slice(k,k+per);
+ const TIERS=[['蘇格蘭',['斯貝塞','高地','低地','島嶼區','艾雷島','坎培爾鎮','蘇格蘭調和']],['日本',['日本']],['美國',['美國']],['台灣',['台灣']]];
+ const tierOf=i=>TIERS.find(t=>t[1].includes(i.region))?.[0]||'其他';
+ [...TIERS.map(t=>t[0]),'其他'].forEach(name=>{const group=rows.filter(i=>tierOf(i)===name);
+ for(let k=0;k<group.length;k+=per){const bay=el('div','bay');bay.style.setProperty('--n',per);
+  if(!k)cab.append(el('div','tier',name+'　'+group.length+' 款'));
+  const part=group.slice(k,k+per);
   for(let j=0;j<per;j++){const i=part[j];
    if(!i){const x=btn('',()=>open({}),'slot vacant');x.setAttribute('aria-label','新增酒款');x.disabled=!ready;x.append(el('b','','＋'));bay.append(x);continue}
    const b=btn('',()=>show(ownCard(i)),'slot');b.setAttribute('aria-label',i.name);b.append(okPhoto(i)?Object.assign(el('img'),{src:i.photo,alt:''}):bottle(i.name,i.region),el('span','',i.name));bay.append(b)}
-  cab.append(bay)}
+  cab.append(bay)}});
  cab.append(el('div','base'));sf.append(cab);
 }
 
@@ -480,12 +493,23 @@ async function consult(text){
 
 /* 帳簿 */
 function panel(t){const p=el('div','panel');p.append(el('h3','',t));return p}
+async function exportList(){
+ const cell=v=>{let s=v==null?'':String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const rows=[['清單','酒名','產區','酒精濃度','瓶數','購入價','估價','評分','香氣','口感','尾韻'],...items.map(i=>[i.status==='wish'?'願望':'藏酒',i.name,i.region,i.abv,i.qty||1,i.price,i.value,i.score,i.nose,i.palate,i.finish])];
+ const data=new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),filename='我的酒櫃.csv';
+ try{
+  if(window.claude){const d=await claude.use('downloads');if(!d){say('這裡無法下載檔案。');return}await d.save({filename,data});return}
+  const u=URL.createObjectURL(data),a=Object.assign(el('a'),{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+ }catch(e){if(e?.code!=='declined')say('匯出沒有完成，請再試一次。')}
+}
 function stats(){
  const box=$('#stats');box.textContent='';
  const own=items.filter(i=>i.status==='own'),n=i=>i.qty||1,val=i=>(i.value??i.price??0)*n(i),sum=f=>own.reduce((t,i)=>t+f(i),0);
  if(!own.length){box.append(el('div','empty','新增藏酒後，這裡會顯示帳簿。'));return}
- const gain=sum(i=>i.price!=null&&i.value!=null?(i.value-i.price)*n(i):0),rated=own.filter(i=>i.score!=null),t=el('div','tiles');
- [['總瓶數',sum(n)],['總花費',money(sum(i=>(i.price||0)*n(i)))],['估計總值',money(sum(val))],['估價增減',(gain>0?'+':gain<0?'−':'')+money(Math.abs(gain))],['平均評分',rated.length?(rated.reduce((a,i)=>a+i.score,0)/rated.length).toFixed(1):'—']].forEach(([k,v])=>{const c=el('div');c.append(el('b','',v),el('span','',k));t.append(c)});
+ const both=i=>i.price!=null&&i.value!=null,gain=sum(i=>both(i)?(i.value-i.price)*n(i):0),base=sum(i=>both(i)?i.price*n(i):0),rated=own.filter(i=>i.score!=null),t=el('div','tiles key');
+ const sign=gain>0?'+':gain<0?'−':'';
+ [['總花費',money(sum(i=>(i.price||0)*n(i)))],['估計總值',money(sum(val))],['估價增減'+(base?' '+sign+Math.abs(gain/base*100).toFixed(1)+'%':''),sign+money(Math.abs(gain))]].forEach(([k,v])=>{const c=el('div');c.append(el('b','',v),el('span','',k));t.append(c)});
+ box.append(el('p','count','共 '+sum(n)+' 瓶'+(rated.length?' · 平均評分 '+(rated.reduce((a,i)=>a+i.score,0)/rated.length).toFixed(1):'')));
  box.append(t);
  const todo=own.filter(i=>i.value==null&&entry(i.name)?.[5]);
  if(todo.length){const p=el('p');p.style.textAlign='center';const b=btn('幫我估價（'+todo.length+' 款）',async()=>{b.disabled=true;try{for(const i of todo)await save({...i,value:entry(i.name)[5]})}catch(e){fail()}},'btn solid');p.append(b);box.append(p)}
@@ -496,9 +520,8 @@ function stats(){
  const f=own.filter(i=>i.flav?.some(x=>x));
  if(f.length){const p=panel('我的風味輪廓');p.append(radar(FL.map((_,k)=>Math.round(f.reduce((a,i)=>a+i.flav[k],0)/f.length*10)/10)));box.append(p)}
  if(rated.length){const p=panel('評分排行');[...rated].sort((a,b)=>b.score-a.score).slice(0,5).forEach((i,k)=>{const r=el('div','line');r.append(el('b','',k+1),el('span','',i.name),el('em','',i.score));p.append(r)});box.append(p)}
- const p=panel('各產區估計價值'),max=Math.max(1,...rows.map(x=>x[1][1]));
- rows.forEach(([k,[c,v]])=>{const r=el('div','line'),bar=el('i');bar.style.width=v/max*100+'%';r.append(el('b','',c),el('span','',k),el('span','',money(v)),bar);p.append(r)});
- box.append(p,el('p','hint','參考價為 2026 年 12 月查詢台灣通路與比價網的概略數字，不是回收價。未填估價時以購入價計算。'));
+ const out=el('p');out.style.textAlign='center';out.append(btn('匯出 Excel 清單',exportList,'btn'));
+ box.append(out,el('p','hint','參考價為 2026 年 12 月查詢台灣通路與比價網的概略數字，不是回收價。未填估價時以購入價計算。'));
 }
 
 function render(){
@@ -519,6 +542,7 @@ function open(it){
  if(!it.status)form.elements.status.value=list;
  photo=it.photo||'';showPhoto();$('#file').value='';
  FL.forEach((n,i)=>{const x=$('#f'+i);x.value=it.flav?.[i]||0;x.nextSibling.textContent=x.value});
+ $('#notes').open=it.score!=null||!!(it.nose||it.palate||it.finish)||!!it.flav?.some(x=>x);
  $('#dlg').showModal();
 }
 function showPhoto(){const p=$('#prev');p.hidden=$('#nophoto').hidden=!photo;if(photo)p.src=photo}
