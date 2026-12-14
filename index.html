@@ -425,8 +425,8 @@ function ownCard(i){
  if(i.flav?.some(x=>x))b.append(fold(i.flav));
  const acts=el('div','acts'),away=f=>()=>{$('#det').close();f()};
  if(entry(i.name))acts.append(btn('酒款介紹',()=>detail(i.name)));
- acts.append(btn('編輯',away(()=>open(i))),btn(i.photo?'換照片':'上傳實拍照',away(()=>{open(i);$('#file').click()})),btn('分享卡',()=>share(i)));
- if(i.status==='wish')acts.append(btn('已入手',away(()=>open({...i,status:'own'}))));
+ acts.append(btn('編輯',away(()=>openForm(i))),btn(i.photo?'換照片':'上傳實拍照',away(()=>{openForm(i);$('#file').click()})),btn('分享卡',()=>share(i)));
+ if(i.status==='wish')acts.append(btn('已入手',away(()=>openForm({...i,status:'own'}))));
  const del=btn('刪除',()=>{if(del.dataset.sure){$('#det').close();remove(i.id).catch(fail)}else{del.dataset.sure=1;del.textContent='再按一次刪除';setTimeout(()=>{delete del.dataset.sure;del.textContent='刪除'},3000)}});
  acts.append(del);b.append(acts);return a;
 }
@@ -455,7 +455,7 @@ function cellar(){
   if(!k)cab.append(el('div','tier',name+'　'+group.length+' 款'));
   const part=group.slice(k,k+per);
   for(let j=0;j<per;j++){const i=part[j];
-   if(!i){const x=btn('',()=>open({}),'slot vacant');x.setAttribute('aria-label','新增酒款');x.disabled=!ready;x.append(el('b','','＋'));bay.append(x);continue}
+   if(!i){const x=btn('',()=>openForm({}),'slot vacant');x.setAttribute('aria-label','新增酒款');x.disabled=!ready;x.append(el('b','','＋'));bay.append(x);continue}
    const b=btn('',()=>show(ownCard(i)),'slot');b.setAttribute('aria-label',i.name);b.append(pics[i.name]||okPhoto(i)?Object.assign(el('img'),{src:(pics[i.name]||i).photo,alt:''}):bottle(i.name,i.region),el('span','',i.name));bay.append(b)}
   cab.append(bay)}});
  cab.append(el('div','base'));sf.append(cab);
@@ -499,7 +499,7 @@ function detail(name){
  if(info)box.append(el('h3','',zhName+(info[0]?'・'+info[0]+' 年':'')),el('p','',info[1]));
  box.append(el('h3','','產區特色'),el('p','',REGION_NOTE[region]||REGION_NOTE['其他']));
  const acts=el('div','acts');
- [['own','＋藏酒'],['wish','＋願望']].forEach(([s,t])=>{const has=items.some(i=>i.name===name&&i.status===s),x=btn(has?(s==='own'?'已在酒櫃':'已許願'):t,()=>{$('#det').close();open({name,region,abv:abv||null,status:s,value:ref})},'btn');x.disabled=has||!ready;acts.append(x)});
+ [['own','＋藏酒'],['wish','＋願望']].forEach(([s,t])=>{const has=items.some(i=>i.name===name&&i.status===s),x=btn(has?(s==='own'?'已在酒櫃':'已許願'):t,()=>{$('#det').close();openForm({name,region,abv:abv||null,status:s,value:ref})},'btn');x.disabled=has||!ready;acts.append(x)});
  box.append(acts,el('p','hint','介紹依圖鑑資料整理，風味為參考，實際以酒標與版本為準。'));
  show(box);$('#det').scrollTop=0;
 }
@@ -511,7 +511,7 @@ function bookCard(b,extra){
  const acts=el('div','acts'),head=a.querySelector('h3'),see=()=>detail(name);
  a.querySelector('.niche').onclick=see;head.onclick=see;head.tabIndex=0;head.onkeydown=e=>{if(e.key==='Enter')see()};a.classList.add('tap');
  body.insertBefore(btn('看詳細介紹 ›',see,'more'),body.querySelector('details'));
- [['own','＋藏酒'],['wish','＋願望']].forEach(([s,t])=>{const has=items.some(i=>i.name===name&&i.status===s),x=btn(has?(s==='own'?'已在酒櫃':'已許願'):t,()=>open({...o,abv:abv||null,status:s,value:ref}));x.disabled=has||!ready;acts.append(x)});
+ [['own','＋藏酒'],['wish','＋願望']].forEach(([s,t])=>{const has=items.some(i=>i.name===name&&i.status===s),x=btn(has?(s==='own'?'已在酒櫃':'已許願'):t,()=>openForm({...o,abv:abv||null,status:s,value:ref}));x.disabled=has||!ready;acts.append(x)});
  const c=btn(cmp.includes(name)?'已選比較':'比較',()=>{cmp=cmp.includes(name)?cmp.filter(x=>x!==name):[...cmp,name].slice(-2);render()});
  c.setAttribute('aria-pressed',cmp.includes(name));acts.append(c);body.append(acts);return a;
 }
@@ -529,7 +529,7 @@ function book(){
   Object.entries(g).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>{const z=brandOf(k),x=btn('',()=>{brand=k;render();scrollTo(0,0)},'');x.append(el('b','',z[1]),el('i','',z[1]===k?'':k),el('span','',v[0][1]+' · '+v.length+' 款'));bl.append(x)})}
  else rows.slice(0,limit).forEach(b=>box.append(bookCard(b)));
  if(!rows.length){box.hidden=false;const e=el('div','empty','圖鑑裡沒有符合的酒款。'),raw=$('#bq').value.trim();
-  if(raw){const p=el('p');[['own','新增到藏酒'],['wish','加到願望']].forEach(([s,l])=>{const x=btn(l,()=>open({name:raw,status:s}));x.disabled=!ready;p.append(x,' ')});e.append(el('p','','直接把「'+raw+'」記下來：'),p)}box.append(e)}
+  if(raw){const p=el('p');[['own','新增到藏酒'],['wish','加到願望']].forEach(([s,l])=>{const x=btn(l,()=>openForm({name:raw,status:s}));x.disabled=!ready;p.append(x,' ')});e.append(el('p','','直接把「'+raw+'」記下來：'),p)}box.append(e)}
  $('#more').hidden=grouping||rows.length<=limit;$('#more').textContent='顯示更多（'+(rows.length-limit)+'）';
 }
 function compare(){
@@ -641,7 +641,7 @@ function render(){
 }
 
 /* 表單 */
-function open(it){
+function openForm(it){
  editing=it;form.reset();$('#err').textContent='';$('#refmsg').textContent='';$('#scanmsg').textContent='';$('#dt').textContent=it.id?'編輯酒款':'新增酒款';
  for(const f of form.elements)if(f.name&&it[f.name]!=null)f.value=it[f.name];
  if(!it.status)form.elements.status.value=list;
@@ -685,7 +685,7 @@ $('#picfile').onchange=async e=>{
 };
 $('#cancel').onclick=()=>$('#dlg').close();
 $('[data-close]').onclick=()=>$('#det').close();
-$('#add').onclick=()=>open({});
+$('#add').onclick=()=>openForm({});
 $('#go').onclick=compare;
 $$('[data-pm]').forEach(b=>b.onclick=()=>{pm=b.dataset.pm;page=0;render()});
 $('#reroll').onclick=()=>{page++;render()};
@@ -759,7 +759,7 @@ async function scanClaude(file){
   say('');
   if(!res?.found||typeof res.name!=='string'){say('認不出是哪支酒。請對準正面酒標、避開反光再拍一次，或按「手動」新增。');return}
   const hit=entry(res.catalog),abv=Number(res.abv)||hit?.[2]||null;
-  open({name:hit?hit[0]:res.name.slice(0,80),region:hit?hit[1]:REG.includes(res.region)?res.region:'其他',abv,value:hit?.[5]??null,status:list,photo:(await bottleOnly(file)).photo});
+  openForm({name:hit?hit[0]:res.name.slice(0,80),region:hit?hit[1]:REG.includes(res.region)?res.region:'其他',abv,value:hit?.[5]??null,status:list,photo:(await bottleOnly(file)).photo});
   $('#scanmsg').textContent=(res.sure===true?'辨識完成。':'不太確定，請特別核對酒名和年份。')+'確認後按儲存。'+(hit?'':'（圖鑑沒有這款）');
  }catch(x){say(x?.code==='not_granted'?'需要你同意使用 Claude 才能辨識照片。':x?.code==='rate_limited'?'辨識次數太頻繁，請稍後再試。':x?.code==='bad_image'?'這張照片讀不出來，請換 JPG 或 PNG。':'辨識失敗，請再試一次或手動新增。')}
  finally{scanning=false;b.disabled=false;b.textContent='拍照辨識'}
@@ -790,7 +790,7 @@ function match(text){
  }).filter(Boolean).sort((x,y)=>y.score-x.score||x.b[0].length-y.b[0].length).slice(0,5).map(x=>x.b);
 }
 function pickRow(b){
- const r=btn('',()=>{const s=shot;$('#guess').close();open({name:b[0],region:b[1],abv:b[2]||null,value:b[5]??null,status:list,photo:s});$('#scanmsg').textContent='已帶入資料，請核對後按儲存。'},'');
+ const r=btn('',()=>{const s=shot;$('#guess').close();openForm({name:b[0],region:b[1],abv:b[2]||null,value:b[5]??null,status:list,photo:s});$('#scanmsg').textContent='已帶入資料，請核對後按儲存。'},'');
  const d=el('span');d.append(el('b','',b[0]),el('small','',b[1]+'・'+abvText(b[2])));r.append(bottle(b[0],b[1]),d);return r;
 }
 const showGuess=found=>$('#glist').replaceChildren(...found.map(pickRow));
@@ -822,7 +822,7 @@ async function scanFree(file){
 }
 $('#gq').oninput=e=>{const q=e.target.value.trim();showGuess(q?BOOK.filter(b=>hits(b,q)).slice(0,8):[])};
 $('#gclose').onclick=()=>{job++;$('#guess').close()};
-$('#gmanual').onclick=()=>{const s=shot;job++;$('#guess').close();open({name:'',region:REG[0],status:list,photo:s})};
+$('#gmanual').onclick=()=>{const s=shot;job++;$('#guess').close();openForm({name:'',region:REG[0],status:list,photo:s})};
 $('#snap').onchange=e=>{const f=e.target.files[0];if(!f||scanning)return;sample?scanClaude(f):scanFree(f)};
 $('#hscan').onclick=()=>{if(ready)$('#scan').click()};
 const CC='https://www.chanchao.com.tw/expoDetail.asp?id=';
