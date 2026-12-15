@@ -271,6 +271,19 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .cabinet .bay::after{height:24px;bottom:44px;background:linear-gradient(#fffa,#fff0 14%,#0000 55%,#2a160866),var(--oak);border-top:2px solid #f2d9a8;border-bottom:3px solid #6a431c;box-shadow:0 12px 14px -6px #2a1606aa}
 .cabinet .tier{position:relative;z-index:2}
 .cabinet .base{height:26px;margin:0 -15px;background:linear-gradient(#fff6,#fff0 25%,#0000 60%,#2a160888),var(--oak);border-top:4px solid #6a431c;box-shadow:inset 0 2px 0 #fff6,0 10px 10px -4px #2a160666;border-radius:0 0 4px 4px}
+
+/* 立體深度：左右內牆、天花板、層板上表面 */
+.cabinet .bay{--d:26px;overflow:visible}
+.dp{position:absolute;pointer-events:none;z-index:0;display:block}
+.dp.wl,.dp.wr{top:0;bottom:70px;width:var(--d);background:linear-gradient(90deg,#8a5a2c,#b98a50 60%,#d2a468),var(--oakv);background-blend-mode:multiply}
+.dp.wl{left:0;clip-path:polygon(0 0,100% 9%,100% 91%,0 100%);background:linear-gradient(90deg,#5a3716cc,#9a6c38aa 70%,#b98a5088),var(--oakv)}
+.dp.wr{right:0;clip-path:polygon(0 9%,100% 0,100% 100%,0 91%);background:linear-gradient(270deg,#5a3716cc,#9a6c38aa 70%,#b98a5088),var(--oakv)}
+.dp.ce{top:0;left:0;right:0;height:22px;clip-path:polygon(0 0,100% 0,calc(100% - var(--d)) 100%,var(--d) 100%);background:linear-gradient(#2a1606cc,#5a3716aa),var(--oak)}
+.dp.sf{left:0;right:0;bottom:68px;height:30px;clip-path:polygon(var(--d) 0,calc(100% - var(--d)) 0,100% 100%,0 100%);background:linear-gradient(#0000,#fff3),var(--oak)}
+.cabinet .slot{z-index:1}
+.cabinet .bay::after{z-index:2}
+.cabinet .slot span.plate{z-index:3}
+.cabinet{box-shadow:inset 3px 0 0 #fff4,inset -3px 0 0 #3a1f0a55,0 2px 0 #4a2a0e,0 4px 0 #3e220a,0 6px 0 #321c08,0 40px 50px -24px #1f0f03dd,-14px 0 24px -16px #2a160688,14px 0 24px -16px #2a160688}
 </style>
 </head>
 <body>
@@ -516,7 +529,7 @@ function cellar(){
  const tierOf=i=>TIERS.find(t=>t[1].includes(i.region))?.[0]||'其他';
  const bk=n=>brandOf(n)[0].replace(/^the\s+/i,''),byBrand=[...rows].sort((a,b)=>bk(a.name).localeCompare(bk(b.name),'en',{sensitivity:'base'})||a.name.replace(/^the\s+/i,'').localeCompare(b.name.replace(/^the\s+/i,''),'en',{numeric:true,sensitivity:'base'}));
  [...TIERS.map(t=>t[0]),'其他'].forEach(name=>{const group=byBrand.filter(i=>tierOf(i)===name);
- for(let k=0;k<group.length;k+=per){const bay=el('div','bay');bay.style.setProperty('--n',per);
+ for(let k=0;k<group.length;k+=per){const bay=el('div','bay');bay.style.setProperty('--n',per);['wl','wr','ce','sf'].forEach(c=>bay.append(el('i','dp '+c)));
   if(!k)cab.append(el('div','tier',name+'　'+group.length+' 款'));
   const part=group.slice(k,k+per);
   for(let j=0;j<per;j++){const i=part[j];
