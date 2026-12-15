@@ -611,13 +611,13 @@ function stats(){
  const box=$('#stats');box.textContent='';
  const own=items.filter(i=>i.status==='own'),n=i=>i.qty||1,val=i=>(i.value??i.price??0)*n(i),sum=f=>own.reduce((t,i)=>t+f(i),0);
  if(!own.length){box.append(el('div','empty','新增藏酒後，這裡會顯示帳簿。'));return}
- const both=i=>i.price!=null&&i.value!=null,gain=sum(i=>both(i)?(i.value-i.price)*n(i):0),base=sum(i=>both(i)?i.price*n(i):0),rated=own.filter(i=>i.score!=null),t=el('div','tiles key');
+ const cost=i=>i.price??i.base,both=i=>cost(i)!=null&&i.value!=null,gain=sum(i=>both(i)?(i.value-cost(i))*n(i):0),base=sum(i=>both(i)?cost(i)*n(i):0),rated=own.filter(i=>i.score!=null),t=el('div','tiles key');
  const sign=gain>0?'+':gain<0?'−':'';
  [['總花費',money(sum(i=>(i.price||0)*n(i)))],['估計總值',money(sum(val))],['估價增減'+(base?' '+sign+Math.abs(gain/base*100).toFixed(1)+'%':''),sign+money(Math.abs(gain))]].forEach(([k,v])=>{const c=el('div');c.append(el('b','',v),el('span','',k));t.append(c)});
  box.append(el('p','count','共 '+sum(n)+' 瓶'+(rated.length?' · 平均評分 '+(rated.reduce((a,i)=>a+i.score,0)/rated.length).toFixed(1):'')));
  box.append(t);
  const todo=own.filter(i=>i.value==null&&entry(i.name)?.[5]);
- if(todo.length){const p=el('p');p.style.textAlign='center';const b=btn('幫我估價（'+todo.length+' 款）',async()=>{b.disabled=true;try{for(const i of todo)await save({...i,value:entry(i.name)[5]})}catch(e){fail()}},'btn solid');p.append(b);box.append(p)}
+ if(todo.length){const p=el('p');p.style.textAlign='center';const b=btn('幫我估價（'+todo.length+' 款）',async()=>{b.disabled=true;try{for(const i of todo)await save({...i,value:entry(i.name)[5],base:i.base??entry(i.name)[5],auto:entry(i.name)[5]})}catch(e){fail()}},'btn solid');p.append(b);box.append(p)}
  const g={};own.forEach(i=>{g[i.region]??=[0,0];g[i.region][0]+=n(i);g[i.region][1]+=val(i)});
  const rows=Object.entries(g).sort((a,b)=>b[1][0]-a[1][0]),total=sum(n),d=panel('產區分布'),svg=svgEl('svg',{viewBox:'0 0 120 120',role:'img','aria-label':'各產區瓶數比例'}),leg=el('div','legend');let off=0;
  rows.forEach(([k,[c]])=>{const pc=c/total*100;svg.append(svgEl('circle',{cx:60,cy:60,r:48,fill:'none',stroke:COL[k],'stroke-width':13,pathLength:100,'stroke-dasharray':pc+' '+(100-pc),'stroke-dashoffset':-off,transform:'rotate(-90 60 60)'}));off+=pc;const s=el('span','',k+' '+Math.round(pc)+'%');s.style.setProperty('--c',COL[k]);leg.append(s)});
@@ -863,7 +863,7 @@ function clean(x){
  if(!x||typeof x.name!=='string'||!x.name.trim())return null;
  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:null;
  return {id:/^[\w-]{1,64}$/.test(x.id)?x.id:'r'+Math.random().toString(36).slice(2,12),name:x.name.trim().slice(0,80),region:REG.includes(x.region)?x.region:'其他',status:['wish','pic'].includes(x.status)?x.status:'own',
-  abv:num(x.abv),qty:num(x.qty)||1,price:num(x.price),value:num(x.value),score:num(x.score)==null?null:Math.min(100,x.score),nose:str(x.nose,500),palate:str(x.palate,500),finish:str(x.finish,500),
+  abv:num(x.abv),qty:num(x.qty)||1,price:num(x.price),value:num(x.value),base:num(x.base),auto:num(x.auto),score:num(x.score)==null?null:Math.min(100,x.score),nose:str(x.nose,500),palate:str(x.palate,500),finish:str(x.finish,500),
   flav:[0,1,2,3,4,5].map(i=>Math.min(5,num(x.flav?.[i])||0)),photo:str(x.photo,900000).startsWith('data:image/')?x.photo:'',at:num(x.at)||Date.now()};
 }
 $('#bkin').onclick=()=>{$('#bkfile').value='';$('#bkfile').click()};
@@ -876,6 +876,18 @@ $('#bkfile').onchange=async e=>{
  try{for(const it of rows){await save(it);n++;bkSay('還原中… '+n+'／'+rows.length)}bkSay('已還原 '+n+' 筆。原本的資料保留，相同的酒款以備份內容為準。')}
  catch(x){bkSay('只還原了 '+n+' 筆，儲存空間可能不足。')}
 };
+/* 估值自動跟著每月參考價；手動改過的不動 */
+let tuned=0;
+async function autoval(){
+ if(tuned||!ready)return;tuned=1;
+ for(const i of items){
+  if(i.status!=='own'||i.value==null)continue;
+  const r=entry(i.name)?.[5];let n=null;
+  if(i.auto==null)n={...i,base:i.base??i.value,auto:i.value===r?r:0};
+  else if(i.auto>0&&i.value===i.auto&&r!=null&&r!==i.value)n={...i,value:r,auto:r};
+  if(n)try{await save(n)}catch(e){break}
+ }
+}
 /* 雲端同步（GitHub 版）：有 sync.json 才啟用 */
 function note(text,label,fn){const n=$('#notice');if(n.parentNode.firstElementChild!==n)n.parentNode.prepend(n);n.hidden=false;n.className='sync';n.textContent=text;if(label)n.append(' ',btn(label,fn,label.includes('Google')?'btn solid':'btn sm'))}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -894,7 +906,7 @@ async function cloud(){
   if(!u){useLocal();note('登入後，每支手機看到的收藏都一樣。','用 Google 登入',signIn);return}
   const c=db.collection('cellar');let moved=false;col=null;ready=false;note('讀取雲端收藏中…');
   stop=c.onSnapshot({includeMetadataChanges:true},async s=>{
-   col=c;setItems(s.docs.map(d=>({...d.data(),id:d.id})));ready=true;render();
+   col=c;setItems(s.docs.map(d=>({...d.data(),id:d.id})));ready=true;render();if(!s.metadata.fromCache)autoval();
    note('已同步 · '+u.email,'登出',()=>auth.signOut());
    if(moved||s.metadata.fromCache)return;moved=true;
    /* 這台裝置登入前存的資料搬上雲端 */
@@ -903,7 +915,7 @@ async function cloud(){
   },()=>{useLocal();note(u.email+' 沒有這個酒櫃的權限。','換帳號',()=>auth.signOut())});
  });
 }
-function useLocal(){col=null;setItems(local());ready=true;$('#notice').hidden=false;$('#notice').textContent='目前資料只存在這台裝置的瀏覽器裡。';render()}
+function useLocal(){col=null;setItems(local());ready=true;tuned=0;setTimeout(autoval,300);$('#notice').hidden=false;$('#notice').textContent='目前資料只存在這台裝置的瀏覽器裡。';render()}
 (async()=>{
  let db=null,user=null;
  try{if(window.claude){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
