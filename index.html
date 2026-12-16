@@ -758,10 +758,7 @@ function cellar(){
  if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
  if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
  const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');
- let wd='teak';try{wd=localStorage.getItem('wood')||'teak'}catch(e){}if(!['walnut','teak','ebony'].includes(wd))wd='teak';cab.dataset.wood=wd;
- const wb=el('div','woods');wb.append(el('span','','木色'));
- [['walnut','胡桃木','#7d5535'],['teak','蜜糖柚木','#c68c40'],['ebony','煙燻黑橡','#43322a']].forEach(([k,n,c])=>{const x=el('button');x.type='button';x.setAttribute('aria-pressed',k===wd);const sw=el('i');sw.style.background=c;x.append(sw,n);x.onclick=()=>{try{localStorage.setItem('wood',k)}catch(e){}cab.dataset.wood=k;wb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x))};wb.append(x)});
- sf.append(wb);
+ cab.dataset.wood='teak';
  crown.append(el('span','plate-title','THE COLLECTION'));cab.append(crown);
  const TIERS=[['蘇格蘭',['斯貝塞','高地','低地','島嶼區','艾雷島','坎貝爾鎮','坎培爾鎮','蘇格蘭調和']],['日本',['日本']],['美國',['美國']],['台灣',['台灣']]];
  const tierOf=i=>{const c=countryOf(i.name,i.region);return TIERS.find(t=>t[0]===c||t[1].includes(i.region))?.[0]||'其他'};
