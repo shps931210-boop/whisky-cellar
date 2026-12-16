@@ -191,7 +191,7 @@ header .htitle h1{font-size:clamp(34px,6vw,84px);text-indent:0;white-space:nowra
 .plate-title,.cabinet .slot span{background:#fbf6e9;border:1px solid #c4ab78;box-shadow:0 2px 4px #3a250a40;color:#33240b;border-radius:1px}
 .cabinet .bay{background:radial-gradient(ellipse 75% 60% at 50% 0,#fffdf4,transparent 75%),linear-gradient(#e9d6ae,#f3e6c8 60%,#d6bd8c);box-shadow:inset 0 22px 22px -12px #3d260a80,inset 14px 0 18px -12px #3d260a70,inset -14px 0 18px -12px #3d260a70}
 .cabinet .bay+.bay{border-top:12px solid transparent;border-image:var(--oak) 12 stretch}
-.cabinet .bay::after{bottom:46px;height:22px;left:0;right:0;border:0;background:linear-gradient(#fff5,#fff0 30%,#0000 55%,#3a220855),var(--oak);box-shadow:0 12px 14px -6px #3a220880}
+.cabinet .bay::after{bottom:60px;height:22px;left:0;right:0;border:0;background:linear-gradient(#fff5,#fff0 30%,#0000 55%,#3a220855),var(--oak);box-shadow:0 12px 14px -6px #3a220880}
 .cabinet .base{height:18px}
 .cabinet .slot img{box-shadow:0 8px 10px -6px #3a2208}
 #gimg{display:block;max-height:150px;max-width:100%;margin:8px auto}
@@ -257,14 +257,15 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 /* 銅牌名牌、去白框 */
 .slot img{border:0!important;border-radius:0!important;width:auto;max-width:100%;object-fit:contain!important;background:none!important}
 .cabinet .slot img{box-shadow:none!important;filter:drop-shadow(0 8px 6px #3a220870)}
-.cabinet .slot{grid-template-rows:200px 50px}
-.cabinet .slot span.plate{position:relative;z-index:2;align-self:end;margin:0 0 2px;width:100%;max-width:none;height:42px;max-height:none;padding:0 16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;border-radius:3px;
+.cabinet .slot{grid-template-rows:200px 64px}
+.cabinet .slot span.plate{position:relative;z-index:2;align-self:end;margin:0 0 2px;width:100%;max-width:none;height:60px;max-height:none;padding:0 13px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;border-radius:3px;
  background:linear-gradient(180deg,#f0d78e 0,#c99a45 38%,#a8772c 62%,#dbb464 100%);border:1px solid #6e4b16;box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 3px #5a3a0a66,0 3px 4px #2a1a0877;color:#2f1e06;text-shadow:0 1px 0 #f6e3aa99}
 .cabinet .slot span.plate::before,.cabinet .slot span.plate::after{content:'';position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cc,#b98a34 55%,#4e3309);box-shadow:0 1px 1px #2a1a0899}
 .cabinet .slot span.plate::before{left:5px}.cabinet .slot span.plate::after{right:5px}
-.cabinet .slot span.plate b{font:700 11px/1.2 'Noto Serif TC',serif;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cabinet .slot span.plate i{font:italic 600 9px/1.2 var(--en),serif;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cabinet .slot span.plate b:only-child,.cabinet .slot span.plate i:only-child{font-size:11px;font-style:normal}
+.cabinet .slot span.plate b{font:700 13px/1.25 'Noto Serif TC',serif;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cabinet .slot span.plate i{font:700 11.5px/1.25 Georgia,'Times New Roman',serif;font-style:normal;letter-spacing:.02em;color:#24160a;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cabinet .slot span.plate b:only-child,.cabinet .slot span.plate i:only-child{font-size:13.5px;font-style:normal}
+.cabinet .slot span.plate small{font:700 10px/1.2 Georgia,serif;letter-spacing:.04em;color:#3a2608}
 .note.fit{color:#6e2428}.long{margin:8px 0;line-height:1.75}
 /* 去背後的照片不要外框 */
 .niche:has(img[src^="data:image/webp"]),.niche:has(img[src^="data:image/png"]){border:0;background:none;box-shadow:none}
@@ -277,18 +278,18 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .cabinet .crown::before{content:'';position:absolute;left:0;right:0;top:7px;height:3px;background:linear-gradient(#0003,#fff5);}
 .cabinet .bay{box-shadow:inset 0 14px 16px -10px #2a160644,inset 10px 0 14px -10px #2a160644,inset -10px 0 14px -10px #2a160644;border-left:2px solid var(--edge);border-right:2px solid var(--edge)}
 .cabinet .bay+.bay{border-top:14px solid transparent;border-image:var(--oak) 40 0 0 0 stretch;border-left:3px solid var(--edge);border-right:3px solid var(--edge);border-image-slice:40 0 0 0;border-image-width:14px 0 0 0}
-.cabinet .bay::after{height:13px;bottom:46px;background:linear-gradient(#fffa,#fff0 14%,#0000 55%,#2a160866),var(--oak);border-top:2px solid #f2d9a8;border-bottom:3px solid var(--edge);box-shadow:0 12px 14px -6px #2a1606aa}
+.cabinet .bay::after{height:13px;bottom:60px;background:linear-gradient(#fffa,#fff0 14%,#0000 55%,#2a160866),var(--oak);border-top:2px solid #f2d9a8;border-bottom:3px solid var(--edge);box-shadow:0 12px 14px -6px #2a1606aa}
 .cabinet .tier{position:relative;z-index:2}
 .cabinet .base{height:26px;margin:0 -12px;background:linear-gradient(#fff6,#fff0 25%,#0000 60%,#2a160888),var(--oak);border-top:4px solid var(--edge);box-shadow:inset 0 2px 0 #fff6,0 10px 10px -4px #2a160666;border-radius:0 0 4px 4px}
 
 /* 立體深度：左右內牆、天花板、層板上表面 */
 .cabinet .bay{--d:14px;overflow:visible}
 .dp{position:absolute;pointer-events:none;z-index:0;display:block}
-.dp.wl,.dp.wr{top:0;bottom:62px;width:var(--d);background:linear-gradient(90deg,#8a5a2c,#b98a50 60%,#d2a468),var(--oakv);background-blend-mode:multiply}
+.dp.wl,.dp.wr{top:0;bottom:76px;width:var(--d);background:linear-gradient(90deg,#8a5a2c,#b98a50 60%,#d2a468),var(--oakv);background-blend-mode:multiply}
 .dp.wl{left:0;clip-path:polygon(0 0,100% 9%,100% 91%,0 100%);background:linear-gradient(90deg,#5a3716cc,#9a6c38aa 70%,#b98a5088),var(--oakv)}
 .dp.wr{right:0;clip-path:polygon(0 9%,100% 0,100% 100%,0 91%);background:linear-gradient(270deg,#5a3716cc,#9a6c38aa 70%,#b98a5088),var(--oakv)}
 .dp.ce{top:0;left:0;right:0;height:10px;clip-path:polygon(0 0,100% 0,calc(100% - var(--d)) 100%,var(--d) 100%);background:linear-gradient(#2a160855,#2a160833),var(--oak)}
-.dp.sf{left:0;right:0;bottom:58px;height:16px;clip-path:polygon(var(--d) 0,calc(100% - var(--d)) 0,100% 100%,0 100%);background:linear-gradient(#0000,#fff3),var(--oak)}
+.dp.sf{left:0;right:0;bottom:72px;height:16px;clip-path:polygon(var(--d) 0,calc(100% - var(--d)) 0,100% 100%,0 100%);background:linear-gradient(#0000,#fff3),var(--oak)}
 .cabinet .slot{z-index:1}
 .cabinet .bay::after{z-index:2}
 .cabinet .slot span.plate{z-index:3}
