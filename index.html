@@ -383,32 +383,6 @@ dialog::backdrop{background:#0c0806cc}
 .poster{outline:0;border-color:#8a6d33}
 
 /* 酒窖 */
-.cabinet,.cabinet[data-wood]{--tint:#1d140eeb;background:linear-gradient(var(--tint),var(--tint)),var(--oakv);padding:0;border:1px solid #33271c;border-radius:2px;outline:0;box-shadow:0 30px 50px -30px #000;margin:4px 0 28px}
-.cabinet[data-wood=walnut]{--tint:#1d140eeb}.cabinet[data-wood=teak]{--tint:#3b2a1bdd}.cabinet[data-wood=ebony]{--tint:#0f0a07f0}
-.cabinet .crown{height:48px;margin:0;border:0;border-bottom:1px solid #33271c;border-radius:0;background:none;box-shadow:none}
-.cabinet .crown::before,.cabinet .base{display:none}
-.cabinet .plate-title{background:none;border:0;box-shadow:none;color:var(--gold);font:500 10.5px 'Cormorant Garamond',serif;letter-spacing:.6em;text-indent:.6em;padding:0}
-.cabinet[data-wood] .tier{text-align:left;padding:22px 18px 8px;font:500 13px 'Noto Serif TC',serif;letter-spacing:.3em;text-indent:0;color:#d8cbb0;text-shadow:none}
-.cabinet .tier+.bay{border-top:0}
-.dp{display:none!important}
-.cabinet .bay{--d:0px;gap:0;padding:26px 8px 0;margin:0;border:0;border-top:1px solid #33271c;background:radial-gradient(ellipse 85% 75% at 50% 25%,#5a4733 0,#33271c 58%,#241a12 100%);box-shadow:inset 0 18px 20px -14px #000c,inset 0 -1px 0 #00000055}
-.cabinet .tier+.bay{border-top:1px solid #33271c}
-.cabinet .bay+.bay{border:0;border-top:1px solid #3d2f22;border-image:none}
-.cabinet .bay::after{left:0;right:0;bottom:auto;top:calc(26px + 196px);height:8px;border:0;border-top:1px solid #8a7254;background:linear-gradient(#6d5841,#3f301f);box-shadow:0 12px 14px -4px #000d;z-index:0}
-.cabinet .slot{grid-template-rows:200px auto;padding-bottom:20px;z-index:1}
-.cabinet .slot svg,.cabinet .slot img{height:200px;position:relative;z-index:1}
-.cabinet .slot img{filter:drop-shadow(0 10px 8px #000c)}
-.cabinet .slot span.plate{position:static;z-index:2;background:none;border:0;box-shadow:none;height:auto;max-height:none;width:100%;margin:0;padding:14px 3px 0;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:visible;border-radius:0;text-align:center;color:#ece3d1}
-.cabinet .slot span.plate::before,.cabinet .slot span.plate::after{display:none}
-.cabinet .slot span.plate b,.cabinet .slot span.plate b:only-child{font:500 13px/1.4 'Noto Serif TC',serif;letter-spacing:.04em;white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;color:#efe5d2}
-.cabinet .slot span.plate i,.cabinet .slot span.plate i:only-child{font:italic 500 12.5px/1.3 'Cormorant Garamond',serif;font-style:italic;white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;color:var(--gold)}
-.cabinet .slot span.plate small{font:400 10px/1.3 'Noto Sans TC',sans-serif;letter-spacing:.16em;color:#8f8473;margin-top:3px}
-.cabinet .slot span.plate b:only-child{font-size:14px}
-.cabinet .vacant b{border:1px dashed #5a4a38;color:#8a7654}
-.woods{margin:0 0 12px;gap:8px;justify-content:flex-start;font-size:12px;letter-spacing:.2em}
-.woods button{background:none;border:1px solid #3a2f25;border-radius:0;padding:4px 10px 4px 8px;color:var(--mute);font-size:12px;letter-spacing:.14em}
-.woods button i{width:10px;height:10px;box-shadow:none;border:0}
-.woods button[aria-pressed=true]{border-color:var(--gold);color:var(--ink);box-shadow:none}
 
 .cta .btn{background:#f6eedbe6;color:#2a1d0c;border-color:#2a1d0c}
 .cta .btn.solid{background:#241a12;color:#f3e8cf;border-color:#241a12}
@@ -783,7 +757,7 @@ function cellar(){
  if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
  if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
  const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');
- let wd='walnut';try{wd=localStorage.getItem('wood')||'walnut'}catch(e){}if(!['walnut','teak','ebony'].includes(wd))wd='walnut';cab.dataset.wood=wd;
+ let wd='teak';try{wd=localStorage.getItem('wood')||'teak'}catch(e){}if(!['walnut','teak','ebony'].includes(wd))wd='teak';cab.dataset.wood=wd;
  const wb=el('div','woods');wb.append(el('span','','木色'));
  [['walnut','胡桃木','#7d5535'],['teak','蜜糖柚木','#c68c40'],['ebony','煙燻黑橡','#43322a']].forEach(([k,n,c])=>{const x=el('button');x.type='button';x.setAttribute('aria-pressed',k===wd);const sw=el('i');sw.style.background=c;x.append(sw,n);x.onclick=()=>{try{localStorage.setItem('wood',k)}catch(e){}cab.dataset.wood=k;wb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x))};wb.append(x)});
  sf.append(wb);
