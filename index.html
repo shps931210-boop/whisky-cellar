@@ -304,6 +304,12 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .woods button{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13px;color:var(--ink)}
 .woods button i{width:20px;height:20px;border-radius:50%;border:1px solid #0004;box-shadow:inset 0 0 0 2px #fff5}
 .woods button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.intro{margin:8px 0;padding:10px 12px;border:1px solid var(--line);background:rgba(184,134,64,.1)}.intro p{margin:4px 0;font-size:13.5px;line-height:1.7}.intro .introh{font-size:12px;letter-spacing:.16em;color:var(--gold)}.intro dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13.5px}.intro dt{color:var(--mute)}.intro dd{margin:0}
+.woods{flex-wrap:wrap}.woods .wlabel{color:var(--gold);letter-spacing:.2em;flex-basis:100%;font-size:12px;text-align:center}.woods button{color:#2a1c15;flex:1;white-space:nowrap;justify-content:center;padding:6px 4px;min-height:38px}
+.cabinet[data-wood=walnut] .bay{background:radial-gradient(ellipse 75% 60% at 50% 0,#f3e4c6,transparent 75%),linear-gradient(#d3b98c,#e2cca0 60%,#bb9c68)}
+.cabinet[data-wood=ebony] .bay{background:radial-gradient(ellipse 75% 60% at 50% 0,#5a4733,transparent 75%),linear-gradient(#2f251c,#241b14 60%,#150f0a)}
+.cabinet[data-wood=ebony] .slot img{filter:drop-shadow(0 8px 6px #000c)}
+.cabinet[data-wood=ebony] .tier,.cabinet[data-wood=walnut] .tier{color:#f6e6bd}
 /* 圖鑑：已收藏／願望 */
 .entry{position:relative}
 .entry.has-own{background:#e3f0dc;border-color:#3f7a35;box-shadow:inset 0 0 0 3px #e3f0dc,inset 0 0 0 5px #3f7a35,0 14px 28px -20px #2f5a28}
@@ -726,12 +732,43 @@ function longIntro(name,f,abv,region,age,casks){
 }
 
 /* 酒櫃 */
+/* 酒櫃小卡：酒款簡歷（產地、年份、風味、適合的人），資料少的酒自動補齊 */
+function profileOf(i){
+ const name=i.name;let b=entry(name);
+ if(!b){const n=norm(name);let best=null;for(const x of BOOK){const m=norm(x[0]);if(m&&(n.includes(m)||m.includes(n))&&(!best||m.length>norm(best[0]).length))best=x}b=best}
+ const [key,zh]=brandOf(name),hit=ZH.find(z=>name.toLowerCase().startsWith(z[0].toLowerCase())),info=STORY[key];
+ const avg=list=>{const l=list.map(x=>flavOf(x[0])).filter(v=>v.some(n=>n));return l.length?[0,1,2,3,4,5].map(k=>Math.round(l.reduce((a,v)=>a+v[k],0)/l.length)):null};
+ let f=i.flav?.some(x=>x)?i.flav:null,est='';
+ if(!f&&b){f=flavOf(b[0]);if(!f.some(x=>x))f=null}
+ if(!f&&hit){f=avg(BOOK.filter(x=>x[0].toLowerCase().startsWith(hit[0].toLowerCase())));if(f)est='同品牌酒款的平均'}
+ const region=i.region&&i.region!=='其他'?i.region:(b?.[1]||i.region||'');
+ if(!f&&region&&region!=='其他'){f=avg(BOOK.filter(x=>x[1]===region));if(f)est='同產區酒款的平均'}
+ const abv=i.abv||b?.[2]||null,age=ageLabel(name),casks=CASKS.filter(c=>c[0].test(name)).map(c=>c[1]);
+ return {b,key,zh,hit,info,f,est,region,abv,age,casks};
+}
+function introBlock(i){
+ const p=profileOf(i),c=countryOf(i.name,p.region),box=el('div','intro'),f=p.f;
+ const dl=el('dl'),row=(k,v)=>{dl.append(el('dt','',k),el('dd','',v))};
+ row('產地',[c&&c!=='其他'?c:'',p.region&&p.region!=='其他'?p.region:''].filter((x,k,a)=>x&&a.indexOf(x)===k).join('・')||'產地未標示');
+ row('年份',(p.age?p.age+' 年熟成':'未標示年份')+(p.info&&p.info[0]?'（酒廠創立於 '+p.info[0]+' 年）':''));
+ const tags=f?AXIS.map((a,k)=>[a,f[k]]).filter(x=>x[1]>=3).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([a])=>a[0]+'（'+a[1]+'）'):[];
+ row('風味',tags.length?tags.join('、'):(p.b?.[3]||'風味溫和均衡'));
+ row('適合',f?fitList(f,p.abv,p.b?.[5]||i.value)[0].join('、'):'想要日常小酌、慢慢品嘗的人');
+ const t=typeOf(i.name,p.region),lead=p.b&&BEST[p.b[0]]?BEST[p.b[0]]:!(c&&c!=='其他')&&!(p.region&&p.region!=='其他')?i.name+' 的產地與風味資料還不完整，可以按「編輯」補上酒標資訊與自己的品飲感受。':i.name+' 是'+(c&&c!=='其他'?c:'')+(p.region&&p.region!=='其他'&&p.region!==c?p.region:'')+'的'+(t||'威士忌')+(p.age?'，標示 '+p.age+' 年熟成':'')+(p.casks.length?'，酒名顯示使用'+p.casks.join('、'):'')+'。';
+ box.append(el('div','introh','酒款簡歷'),el('p','',lead));
+ if(p.info)box.append(el('p','',(p.zh!==p.key?p.zh:p.key)+'：'+p.info[1]));
+ box.append(dl);
+ if(p.b?.[3])box.append(el('p','hint','特色：'+p.b[3]));
+ if(p.est)box.append(el('p','hint','風味依'+p.est+'推估，可按「編輯」填入自己的感受。'));
+ return box;
+}
+
 function ownCard(i){
  const [a,b]=frame(i,i.abv?i.abv+'%':'');
  b.append(el('div','meta',[i.price!=null&&(i.status==='wish'?'預算 ':'')+money(i.price),i.qty>1&&i.qty+' 瓶',brandOf(i.name)[1]].filter(Boolean).join(' · ')));
  if(i.score!=null){const s=el('div','score',i.score);s.append(el('small','',' / 100'));b.append(s)}
  [['香',i.nose],['味',i.palate],['韻',i.finish]].forEach(([k,v])=>v&&b.append(el('div','note',k+'｜'+v)));
- {const f=i.flav?.some(x=>x)?i.flav:flavOf(i.name),has=i.flav?.some(x=>x)||entry(i.name);if(has)b.append(el('div','note fit','適合｜'+fitList(f,i.abv,entry(i.name)?.[5]||i.value)[0].join('、')))}
+ b.append(introBlock(i));
  if(i.flav?.some(x=>x))b.append(fold(i.flav));
  const acts=el('div','acts'),away=f=>()=>{$('#det').close();f()};
  if(entry(i.name))acts.append(btn('酒款介紹',()=>detail(i.name)));
@@ -758,7 +795,10 @@ function cellar(){
  if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
  if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
  const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');
- cab.dataset.wood='teak';
+ let wd='teak';try{wd=localStorage.getItem('wood')||'teak'}catch(e){}if(!['walnut','teak','ebony'].includes(wd))wd='teak';cab.dataset.wood=wd;
+ const wb=el('div','woods');wb.append(el('span','wlabel','酒櫃風格'));
+ [['walnut','經典胡桃','#7d5535'],['teak','明亮原木','#e0b878'],['ebony','黑金現代','#1a130e']].forEach(([k,n,c])=>{const x=el('button');x.type='button';x.setAttribute('aria-pressed',k===wd);const sw=el('i');sw.style.background=c;x.append(sw,n);x.onclick=()=>{try{localStorage.setItem('wood',k)}catch(e){}cab.dataset.wood=k;wb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x))};wb.append(x)});
+ sf.append(wb);
  crown.append(el('span','plate-title','THE COLLECTION'));cab.append(crown);
  const TIERS=[['蘇格蘭',['斯貝塞','高地','低地','島嶼區','艾雷島','坎貝爾鎮','坎培爾鎮','蘇格蘭調和']],['日本',['日本']],['美國',['美國']],['台灣',['台灣']]];
  const tierOf=i=>{const c=countryOf(i.name,i.region);return TIERS.find(t=>t[0]===c||t[1].includes(i.region))?.[0]||'其他'};
