@@ -305,11 +305,42 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .woods button i{width:20px;height:20px;border-radius:50%;border:1px solid #0004;box-shadow:inset 0 0 0 2px #fff5}
 .woods button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .intro{margin:8px 0;padding:10px 12px;border:1px solid var(--line);background:rgba(184,134,64,.1)}.intro p{margin:4px 0;font-size:13.5px;line-height:1.7}.intro .introh{font-size:12px;letter-spacing:.16em;color:var(--gold)}.intro dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13.5px}.intro dt{color:var(--mute)}.intro dd{margin:0}
+
+/* ===== 三種酒櫃風格：原木／歐式典雅／金屬工業 ===== */
+.cabinet[data-style=euro] .dp,.cabinet[data-style=iron] .dp{display:none!important}
+.cabinet[data-style=euro] .slot img,.cabinet[data-style=iron] .slot img{filter:drop-shadow(0 10px 8px #000b)}
+/* 金屬工業風 */
+.cabinet[data-style=iron]{--edge:#3b4046;background:repeating-linear-gradient(90deg,#272b2f 0 2px,#1f2226 2px 4px);padding:0 14px;border-radius:0;outline:2px solid #0c0d0f;box-shadow:inset 0 0 0 3px #4a5057,inset 0 0 0 5px #0f1012,0 30px 40px -24px #000}
+.cabinet[data-style=iron] .crown{margin:0 -14px;height:50px;border-radius:0;background:#111315;border-bottom:4px solid #6f777f;box-shadow:inset 0 -1px 0 #000,0 3px 0 #2a2d31;overflow:hidden}
+.cabinet[data-style=iron] .crown::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,#e0b400 0 10px,#17181a 10px 20px);display:block}
+.cabinet[data-style=iron] .plate-title{background:none;border:0;box-shadow:none;color:#e8e8e2;font:700 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;text-indent:.5em;margin-top:8px}
+.cabinet[data-style=iron] .tier{color:#e0b400;font:700 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-shadow:none}
+.cabinet[data-style=iron] .bay{background:radial-gradient(ellipse 70% 55% at 50% 0,#6b7178aa,transparent 72%),repeating-linear-gradient(90deg,#33373c 0 5px,#2a2d31 5px 6px);border:0;border-left:5px solid #4a5057;border-right:5px solid #4a5057;border-radius:0;box-shadow:inset 0 16px 18px -10px #000c}
+.cabinet[data-style=iron] .bay+.bay,.cabinet[data-style=iron] .tier+.bay{border-top:10px solid #4a5057;border-image:none;border-left:5px solid #4a5057;border-right:5px solid #4a5057}
+.cabinet[data-style=iron] .tier+.bay{border-top:0}
+.cabinet[data-style=iron] .bay::after{height:16px;bottom:60px;border:0;border-top:2px solid #dfe3e6;border-radius:0;background:radial-gradient(circle,#15171a 0 2px,transparent 2.6px) 8px 55%/30px 100% repeat-x,linear-gradient(#a9afb5,#6c737a 45%,#3c4146);box-shadow:0 3px 0 #0c0d0f}
+.cabinet[data-style=iron] .slot span.plate{background:#131518;border:1px solid #7a828a;border-radius:0;box-shadow:inset 0 0 0 2px #131518,inset 0 0 0 3px #3b4046;color:#eee}
+.cabinet[data-style=iron] .slot span.plate b{color:#f2f2ec;font-family:'Noto Sans TC',sans-serif;font-weight:700}
+.cabinet[data-style=iron] .slot span.plate i{color:#e0b400;font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.cabinet[data-style=iron] .slot span.plate{padding:0 9px}.cabinet[data-style=iron] .slot span.plate b{font-size:12px}.cabinet[data-style=iron] .slot span.plate i{font-size:10px;letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cabinet[data-style=iron] .slot span.plate small{color:#9aa1a8;font:400 9px/1.2 ui-monospace,Menlo,monospace;letter-spacing:0;white-space:nowrap}
+.cabinet[data-style=iron] .slot span.plate::before,.cabinet[data-style=iron] .slot span.plate::after{background:radial-gradient(circle at 35% 30%,#d6dade,#6c737a 60%,#2a2d31);border-color:#111}
+.cabinet[data-style=iron] .base{margin:0 -14px;height:24px;border-radius:0;background:repeating-linear-gradient(-45deg,#e0b400 0 10px,#17181a 10px 20px);border-top:4px solid #6f777f;box-shadow:0 10px 10px -4px #000a}
+/* 歐式典雅 */
+.cabinet[data-style=euro]{--edge:#c9a45e;background:repeating-linear-gradient(90deg,#e6c987 0 3px,#a07a3a 3px 5px,#6e5428 5px 6px) left top/18px 100% no-repeat,repeating-linear-gradient(90deg,#e6c987 0 3px,#a07a3a 3px 5px,#6e5428 5px 6px) right top/18px 100% no-repeat,#2c0b10;padding:0 18px;border-radius:80px 80px 4px 4px/38px 38px 4px 4px;outline:1px solid #c9a45e;outline-offset:4px;box-shadow:inset 0 0 0 1px #6e5428,0 30px 40px -24px #000c}
+.cabinet[data-style=euro] .crown{margin:0 -18px;height:58px;border-radius:80px 80px 0 0/38px 38px 0 0;background:linear-gradient(#f0d89a,#c9a45e 55%,#8a6d33);border-bottom:3px solid #6e5428;box-shadow:inset 0 2px 0 #fff8,inset 0 0 0 4px #c9a45e,inset 0 0 0 5px #6e5428}
+.cabinet[data-style=euro] .crown::before{display:none}
+.cabinet[data-style=euro] .plate-title{background:none;border:0;box-shadow:none;color:#3a1218;font:italic 700 16px 'Cormorant Garamond',Georgia,'Noto Serif TC',serif;letter-spacing:.28em;text-indent:.28em}
+.cabinet[data-style=euro] .tier{color:#e6c987;font:italic 600 16px 'Cormorant Garamond',Georgia,'Noto Serif TC',serif;letter-spacing:.2em;text-shadow:0 1px 2px #000a}
+.cabinet[data-style=euro] .bay{background:radial-gradient(ellipse 80% 70% at 50% 15%,#8a2f3a,#52161f 58%,#2c0b10);border:0;border-radius:96px 96px 0 0/52px 52px 0 0;margin-top:16px;padding-top:30px;box-shadow:inset 0 0 0 3px #c9a45e,inset 0 0 0 5px #2c0b10,inset 0 24px 30px -12px #000a}
+.cabinet[data-style=euro] .bay+.bay,.cabinet[data-style=euro] .tier+.bay{border:0;border-image:none}
+.cabinet[data-style=euro] .bay::after{left:6px;right:6px;height:16px;bottom:60px;border:0;border-top:2px solid #e6c987;border-bottom:3px solid #c9a45e;border-radius:0;background:repeating-linear-gradient(115deg,transparent 0 24px,#b7ac9566 24px 25px),linear-gradient(#fcf9f1,#e7dfcd 55%,#cdc2aa);box-shadow:0 3px 0 #3a1218}
+.cabinet[data-style=euro] .slot span.plate{background:linear-gradient(#fffaf0,#efe5cc);border:1px solid #c9a45e;border-radius:10px;box-shadow:inset 0 0 0 3px #efe5cc,inset 0 0 0 4px #c9a45e99;color:#3a1218}
+.cabinet[data-style=euro] .slot span.plate b{color:#3a1218}
+.cabinet[data-style=euro] .slot span.plate i{color:#8a6d33;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic}
+.cabinet[data-style=euro] .slot span.plate small{color:#6e5428}
+.cabinet[data-style=euro] .slot span.plate::before,.cabinet[data-style=euro] .slot span.plate::after{display:none}
+.cabinet[data-style=euro] .base{margin:0 -18px;height:30px;border-radius:0 0 6px 6px;background:linear-gradient(#e6c987,#b88f45 45%,#8a6d33);border-top:3px solid #f0d89a;box-shadow:0 10px 10px -4px #000a,inset 0 -6px 0 #6e5428}
 .woods{flex-wrap:wrap}.woods .wlabel{color:var(--gold);letter-spacing:.2em;flex-basis:100%;font-size:12px;text-align:center}.woods button{color:#2a1c15;flex:1;white-space:nowrap;justify-content:center;padding:6px 4px;min-height:38px}
-.cabinet[data-wood=walnut] .bay{background:radial-gradient(ellipse 75% 60% at 50% 0,#f3e4c6,transparent 75%),linear-gradient(#d3b98c,#e2cca0 60%,#bb9c68)}
-.cabinet[data-wood=ebony] .bay{background:radial-gradient(ellipse 75% 60% at 50% 0,#5a4733,transparent 75%),linear-gradient(#2f251c,#241b14 60%,#150f0a)}
-.cabinet[data-wood=ebony] .slot img{filter:drop-shadow(0 8px 6px #000c)}
-.cabinet[data-wood=ebony] .tier,.cabinet[data-wood=walnut] .tier{color:#f6e6bd}
 /* 圖鑑：已收藏／願望 */
 .entry{position:relative}
 .entry.has-own{background:#e3f0dc;border-color:#3f7a35;box-shadow:inset 0 0 0 3px #e3f0dc,inset 0 0 0 5px #3f7a35,0 14px 28px -20px #2f5a28}
@@ -795,9 +826,10 @@ function cellar(){
  if(!rows.length)box.append(el('div','empty',!ready?'讀取中…':q||r?'沒有符合條件的酒款。':list==='own'?'酒櫃還是空的。按「新增」，或到「圖鑑」挑一支。':'願望清單還是空的。到「圖鑑」或「推薦」找找看。'));
  if(!shelf){rows.forEach(i=>box.append(ownCard(i)));return}
  const per=innerWidth<560?3:6,cab=el('div','cabinet'),crown=el('div','crown');
- let wd='teak';try{wd=localStorage.getItem('wood')||'teak'}catch(e){}if(!['walnut','teak','ebony'].includes(wd))wd='teak';cab.dataset.wood=wd;
+ let wd='wood';try{wd=localStorage.getItem('cabstyle')||'wood'}catch(e){}if(!['wood','euro','iron'].includes(wd))wd='wood';
+ const TEX={wood:'teak',euro:'walnut',iron:'ebony'},setStyle=k=>{cab.dataset.style=k;cab.dataset.wood=TEX[k]};setStyle(wd);
  const wb=el('div','woods');wb.append(el('span','wlabel','酒櫃風格'));
- [['walnut','經典胡桃','#7d5535'],['teak','明亮原木','#e0b878'],['ebony','黑金現代','#1a130e']].forEach(([k,n,c])=>{const x=el('button');x.type='button';x.setAttribute('aria-pressed',k===wd);const sw=el('i');sw.style.background=c;x.append(sw,n);x.onclick=()=>{try{localStorage.setItem('wood',k)}catch(e){}cab.dataset.wood=k;wb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x))};wb.append(x)});
+ [['wood','原木','#c68c40'],['euro','歐式典雅','#7a2a34'],['iron','金屬工業','#4a5057']].forEach(([k,n,c])=>{const x=el('button');x.type='button';x.setAttribute('aria-pressed',k===wd);const sw=el('i');sw.style.background=c;x.append(sw,n);x.onclick=()=>{try{localStorage.setItem('cabstyle',k)}catch(e){}setStyle(k);wb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===x))};wb.append(x)});
  sf.append(wb);
  crown.append(el('span','plate-title','THE COLLECTION'));cab.append(crown);
  const TIERS=[['蘇格蘭',['斯貝塞','高地','低地','島嶼區','艾雷島','坎貝爾鎮','坎培爾鎮','蘇格蘭調和']],['日本',['日本']],['美國',['美國']],['台灣',['台灣']]];
