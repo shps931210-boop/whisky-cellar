@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#16110d">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>琥珀嚐酒格</title>
-<meta name="description" content="893 款威士忌圖鑑、拍照辨識、私人酒架與收藏帳簿。">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#221a12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="893 款威士忌圖鑑、拍照辨識、私人酒架與收藏帳簿。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shps931210-boop.github.io/whisky-cellar/">
 <meta property="og:title" content="琥珀嚐酒格">
@@ -422,6 +422,14 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .dmap{box-shadow:0 18px 22px -12px rgba(20,35,30,.6),inset 0 0 0 1px #9fb6b8,inset 0 0 40px #5f8795aa}
 .buy{margin:14px 0 6px}.buy h3{margin:0 0 6px}.buygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.buygrid a{display:block;min-height:44px;padding:10px 8px;border:1px solid #b9a36a;background:#fdfaf3;color:#3a2a14;text-align:center;text-decoration:none;font-size:14px;letter-spacing:.06em}.buygrid a:active{background:#f3e9d2}
 #gshoot{width:100%;margin:8px 0;min-height:46px}#gextra{margin-top:8px}
+/* 深色模式（整頁反相，圖片與英雄區還原）與大字 */
+html[data-theme=dark]{color-scheme:dark;--bg:#1b1610;--card:#2a2219;--ink:#f0e6d0;--mute:#a99a80;--line:#4a3d2b;--gold:#d2ad5c;--wine:#e08a8a}
+html[data-theme=dark] body{background-image:none}
+html[data-theme=dark] #backup{--ink:#221c15;--mute:#7d7264;--line:#d9cdb4;color:#221c15}html[data-theme=dark] #backup .btn.solid{background:#221c15;color:#f3eee3}html[data-theme=dark] nav{background:#1b1610f2}html[data-theme=dark] dialog{background:var(--card);color:var(--ink)}html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#231c13;color:var(--ink)}html[data-theme=dark] .btn.solid,html[data-theme=dark] .btn:hover{background:var(--ink);color:#1b1610}
+html.tz1 :is(#s-cellar,#s-book,#s-pick,#s-stats,dialog){zoom:1.12}html.tz2 :is(#s-cellar,#s-book,#s-pick,#s-stats,dialog){zoom:1.26}
+#uiTools{position:fixed;top:8px;right:8px;z-index:9;display:flex;gap:6px}
+#uiTools button{min-width:40px;min-height:40px;padding:0 10px;border:1px solid #c9a24f;background:#221a12dd;color:#f3e6c8;font-size:14px;letter-spacing:.04em;border-radius:20px;backdrop-filter:blur(6px)}
+@media print{#uiTools{display:none}}
 .rlist li .rgo{color:#6e2428;font-size:12.5px;font-weight:700}.rlist li:active{background:#f3e9d2}
 .sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .sx-tabs button{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 8px;border:1px solid #c9b48c;background:#fdfaf3;color:#2a1d0c;font-size:13.5px;border-radius:0}
@@ -1675,6 +1683,19 @@ function useLocal(){col=null;setItems(local());ready=true;tuned=0;setTimeout(aut
 /* 導覽圖示 */
 (()=>{const P={home:'M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z',cellar:'M5 4h14v16H5zM5 9.3h14M5 14.7h14',book:'M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19',pick:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM15.6 8.4l-2 5.2-5.2 2 2-5.2z',stats:'M6 4h12v16H6zM9 8.5h6M9 12h6M9 15.5h3'};
 document.querySelectorAll('nav button').forEach(b=>{const k=b.id==='home'?'home':b.dataset.tab;if(!P[k])return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',P[k]);s.append(p);b.prepend(s)})})();
+
+/* 外觀設定：深色模式、字級；離線 */
+(()=>{
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const mq=matchMedia('(prefers-color-scheme: dark)');
+ const apply=()=>{const t=get('theme')||'auto',dark=t==='dark'||(t==='auto'&&mq.matches);document.documentElement.dataset.theme=dark?'dark':'light';const tz=+(get('tz')||0);document.documentElement.classList.toggle('tz1',tz===1);document.documentElement.classList.toggle('tz2',tz===2);
+  tb.textContent=dark?'☀ 亮色':'🌙 深色';zb.textContent=['A 字級','A＋ 字級','A＋＋ 字級'][tz];tb.setAttribute('aria-label',dark?'切換成亮色':'切換成深色模式');zb.setAttribute('aria-label','調整字級，目前第'+(tz+1)+'級')};
+ const box=document.createElement('div');box.id='uiTools';const tb=document.createElement('button'),zb=document.createElement('button');tb.type=zb.type='button';box.append(tb,zb);document.body.append(box);
+ tb.onclick=()=>{const d=document.documentElement.dataset.theme==='dark';set('theme',d?'light':'dark');apply()};
+ zb.onclick=()=>{set('tz',((+(get('tz')||0))+1)%3);apply()};
+ mq.addEventListener?.('change',apply);apply();
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
 </script>
 </body>
 </html>
