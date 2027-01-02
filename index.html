@@ -420,6 +420,8 @@ img[src^="data:image/webp"],img[src^="data:image/png"]{object-fit:contain!import
 .dmap path[fill-opacity]{filter:url(#mTer) drop-shadow(0 1px 0 #3a2a14) drop-shadow(0 2px 0 #2c200f) drop-shadow(0 4px 0 #20170a) drop-shadow(0 8px 4px rgba(20,10,0,.5))}
 .wmap>path{filter:url(#mTer2) drop-shadow(0 1.5px 0 #9c8760) drop-shadow(0 4px 3px rgba(35,22,6,.3))}
 .dmap{box-shadow:0 18px 22px -12px rgba(20,35,30,.6),inset 0 0 0 1px #9fb6b8,inset 0 0 40px #5f8795aa}
+.buy{margin:14px 0 6px}.buy h3{margin:0 0 6px}.buygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.buygrid a{display:block;min-height:44px;padding:10px 8px;border:1px solid #b9a36a;background:#fdfaf3;color:#3a2a14;text-align:center;text-decoration:none;font-size:14px;letter-spacing:.06em}.buygrid a:active{background:#f3e9d2}
+#gshoot{width:100%;margin:8px 0;min-height:46px}#gextra{margin-top:8px}
 .rlist li .rgo{color:#6e2428;font-size:12.5px;font-weight:700}.rlist li:active{background:#f3e9d2}
 .sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .sx-tabs button{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 8px;border:1px solid #c9b48c;background:#fdfaf3;color:#2a1d0c;font-size:13.5px;border-radius:0}
@@ -594,7 +596,7 @@ header .htitle h1{font-size:clamp(40px,14.5vw,72px);letter-spacing:.06em;text-in
 <rect x="45" y="13.5" width="8" height="5" rx="1.3" fill="#7a2a2c"/><rect x="9" y="21" width="7" height="3.5" rx="1" fill="#2d241c" opacity=".7"/>
 <circle cx="32" cy="38.5" r="14.5" fill="url(#kR)"/><circle cx="32" cy="38.5" r="11.3" fill="#120c07"/><circle cx="32" cy="38.5" r="8.6" fill="url(#kG)"/>
 <ellipse cx="28.6" cy="34.6" rx="3.2" ry="2.1" fill="#fff" opacity=".75" transform="rotate(-30 28.6 34.6)"/><circle cx="36" cy="42.5" r="1.2" fill="#fff" opacity=".4"/>
-<path d="M7 47h50" stroke="#fff" stroke-opacity=".08"/></svg><span class="lbl">拍照辨識</span></button><button type="button" class="ico" id="hbook" aria-label="翻圖鑑"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2f33"/><stop offset="1" stop-color="#4a1416"/></linearGradient><linearGradient id="bP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf7"/><stop offset=".8" stop-color="#f1e7d2"/><stop offset="1" stop-color="#cdbd9b"/></linearGradient><linearGradient id="bQ" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf7"/><stop offset=".8" stop-color="#f1e7d2"/><stop offset="1" stop-color="#cdbd9b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="22" ry="3" fill="#3a250d" opacity=".22"/>
+<path d="M7 47h50" stroke="#fff" stroke-opacity=".08"/></svg><span class="lbl">拍照辨識</span></button><button type="button" class="ico" id="hlook" aria-label="查價格與風味"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58.5" rx="22" ry="3" fill="#3a250d" opacity=".22"/><circle cx="27" cy="27" r="16" fill="#f5ecd6" stroke="#c9a24f" stroke-width="4"/><circle cx="27" cy="27" r="11" fill="#e8c989" opacity=".55"/><path d="M39 39l14 14" stroke="#8a5a1e" stroke-width="7" stroke-linecap="round"/><path d="M20 22q4-6 10-5" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8" stroke-linecap="round"/></svg><span class="lbl">查價風味</span></button><button type="button" class="ico" id="hbook" aria-label="翻圖鑑"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2f33"/><stop offset="1" stop-color="#4a1416"/></linearGradient><linearGradient id="bP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf7"/><stop offset=".8" stop-color="#f1e7d2"/><stop offset="1" stop-color="#cdbd9b"/></linearGradient><linearGradient id="bQ" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf7"/><stop offset=".8" stop-color="#f1e7d2"/><stop offset="1" stop-color="#cdbd9b"/></linearGradient></defs><ellipse cx="32" cy="58.5" rx="22" ry="3" fill="#3a250d" opacity=".22"/>
 <path d="M2 20l30 5 30-5v31l-30 6-30-6z" fill="url(#bC)"/>
 <path d="M4.5 49.5l27.5 5 27.5-5" stroke="#e8d9b8" stroke-width="2.2" fill="none"/>
 <path d="M5 15q14-4 26.5 4v32Q19 44 5 47.5z" fill="url(#bP)" stroke="#b9a881" stroke-width=".5"/>
@@ -718,7 +720,7 @@ header .htitle h1{font-size:clamp(40px,14.5vw,72px);letter-spacing:.06em;text-in
 <div class="foot"><button type="button" class="btn sm" id="lclose">關閉</button></div></dialog>
 <dialog id="expo" aria-label="酒展資訊"><h2>酒展資訊</h2><p class="hint">台灣場次，多為綜合酒展（含威士忌）。資料查詢日：2026/12/13，出發前請以官網公告為準。</p><div id="xlist"></div><div class="foot"><button type="button" class="btn sm" id="xclose">關閉</button></div></dialog>
 <input type="file" id="picfile" accept="image/*" hidden>
-<dialog id="guess" aria-label="辨識結果"><h2>是哪一支？</h2><p class="hint" id="gmsg" role="status"></p><img id="gimg" alt="你拍的照片"><div id="glist"></div><input id="gq" type="search" placeholder="都不是？輸入酒名找" aria-label="搜尋酒名"><div class="foot"><button type="button" class="btn sm" id="gmanual">手動新增</button><button type="button" class="btn sm" id="gclose">取消</button></div></dialog>
+<dialog id="guess" aria-label="辨識結果"><h2>是哪一支？</h2><p class="hint" id="gmsg" role="status"></p><img id="gimg" alt="你拍的照片"><div id="glist"></div><button type="button" class="btn solid" id="gshoot" hidden>📷 拍照或選照片查詢</button><input id="gq" type="search" placeholder="都不是？輸入酒名找" aria-label="搜尋酒名"><div id="gextra"></div><div class="foot"><button type="button" class="btn sm" id="gmanual">手動新增</button><button type="button" class="btn sm" id="gclose">取消</button></div></dialog>
 <dialog id="dlg">
 <form id="form">
 <h2 id="dt">新增酒款</h2><p class="hint" id="scanmsg" role="status"></p>
@@ -1048,7 +1050,7 @@ function detail(name){
  box.append(pic,tools,el('p','hint perr'),el('p','eyebrow',name),el('h2','',title),el('p','lead',lead));
  if(note)box.append(el('p','hint','特色：'+note));
  longIntro(name,f,abv,region,age,casks).forEach(s=>{const [h,...r]=s.split('：');box.append(el('p','long',h+'：'+r.join('：')))});
- box.append(dl,priceLink(name),el('h3','','適合的人'),el('p','',fitText(f,abv,ref)+'。'),el('h3','','品飲建議'),el('p','',tip),el('h3','','風味輪廓'),radar(f));
+ box.append(dl,priceLink(name),buyLinks(buyQ(name),name),el('h3','','適合的人'),el('p','',fitText(f,abv,ref)+'。'),el('h3','','品飲建議'),el('p','',tip),el('h3','','風味輪廓'),radar(f));
  if(info)box.append(el('h3','',zhName+(info[0]?'・'+info[0]+' 年':'')),el('p','',info[1]));
  box.append(el('h3','','產區特色'),el('p','',REGION_NOTE[region]||REGION_NOTE['其他']));
  const acts=el('div','acts');
@@ -1303,7 +1305,7 @@ async function bottleOnly(file){
 let sample=null,scanning=false;
 const shrink=(file,max)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=el('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};img.onerror=()=>{URL.revokeObjectURL(u);no({code:'bad_image'})};img.src=u});
 const say=t=>{const n=$('#notice');n.hidden=!t;n.textContent=t};
-$('#scan').onclick=()=>{$('#snap').value='';$('#snap').click()};
+$('#scan').onclick=()=>{lookupMode=false;$('#snap').value='';$('#snap').click()};
 async function scanClaude(file){
  const b=$('#scan');scanning=true;b.disabled=true;b.textContent='辨識中…';say('正在看酒標，大約需要幾秒。');
  try{
@@ -1344,7 +1346,7 @@ function match(text){
  }).filter(Boolean).sort((x,y)=>y.score-x.score||x.b[0].length-y.b[0].length).slice(0,5).map(x=>x.b);
 }
 function pickRow(b){
- const r=btn('',()=>{const s=shot;$('#guess').close();openForm({name:b[0],region:b[1],abv:b[2]||null,value:b[5]??null,status:list,photo:s});$('#scanmsg').textContent='已帶入資料，請核對後按儲存。'},'');
+ const r=btn('',()=>{if(lookupMode){$('#guess').close();detail(b[0]);return}const s=shot;$('#guess').close();openForm({name:b[0],region:b[1],abv:b[2]||null,value:b[5]??null,status:list,photo:s});$('#scanmsg').textContent='已帶入資料，請核對後按儲存。'},'');
  const d=el('span');d.append(el('b','',b[0]),el('small','',b[1]+'・'+abvText(b[2])));r.append(bottle(b[0],b[1]),d);return r;
 }
 const showGuess=found=>$('#glist').replaceChildren(...found.map(pickRow));
@@ -1374,10 +1376,39 @@ async function scanFree(file){
  }catch(x){if(!$('#guess').open)say('這張照片讀不出來，請換 JPG 或 PNG。');else $('#gmsg').textContent='辨識元件載入失敗，請檢查網路，或直接在下面輸入酒名。'}
  finally{scanning=false;b.disabled=false;b.textContent='拍照辨識'}
 }
-$('#gq').oninput=e=>{const q=e.target.value.trim();showGuess(q?BOOK.filter(b=>hits(b,q)).slice(0,8):[])};
-$('#gclose').onclick=()=>{job++;$('#guess').close()};
+let lookupMode=false;
+const buyQ=n=>{const[key,zh]=brandOf(n);return (zh!==key&&entry(n)?zh+' '+n.slice(key.length).trim():n).trim()};
+function buyLinks(q,name){
+ const e=encodeURIComponent(q),L=[['PChome 24h','https://24h.pchome.com.tw/search/?q='+e],['momo 購物網','https://www.momoshop.com.tw/search/searchShop.jsp?keyword='+e],['蝦皮','https://shopee.tw/search?keyword='+e],['露天拍賣','https://www.ruten.com.tw/find/?q='+e],['BigGo 比價','https://biggo.com.tw/s/'+e+'/'],['Google 購物','https://www.google.com/search?tbm=shop&q='+e],['附近的酒類專賣店（地圖）','https://www.google.com/maps/search/'+encodeURIComponent('威士忌 專賣店')]];
+ const box=el('div','buy');box.append(el('h3','','哪裡可以買'));
+ const g=el('div','buygrid');L.forEach(([t,u])=>{const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noopener';g.append(a)});
+ box.append(g,el('p','hint','按下去會在各平台搜尋「'+q+'」，有沒有貨、實際價格以店家為準。實體店請先電話確認；網購酒類需年滿 18 歲。'));return box;
+}
+function openLookup(){
+ lookupMode=true;$('#gimg').hidden=true;$('#gimg').removeAttribute('src');$('#gq').value='';showGuess([]);$('#gextra').textContent='';
+ $('#gshoot').hidden=false;$('#gmanual').hidden=true;
+ $('#gmsg').textContent='輸入酒名或關鍵字（例：拉弗格 10、泥煤、波本），或拍酒標照片，就會列出風味、參考價和哪裡買。';
+ $('#guess').showModal();$('#gq').focus();
+}
+$('#hlook').onclick=openLookup;
+$('#gshoot').onclick=()=>{lookupMode=true;$('#snap').value='';$('#snap').click()};
+$('#gq').oninput=e=>{const q=e.target.value.trim(),f=q?BOOK.filter(b=>hits(b,q)).slice(0,8):[];showGuess(f);const x=$('#gextra');x.textContent='';
+ if(lookupMode&&q&&!f.length){x.append(el('p','hint','圖鑑裡沒有「'+q+'」。可以直接上網查：'),buyLinks(q));const a=el('a','plink','Google 查「'+q+'」的價格與風味 ›');a.href='https://www.google.com/search?q='+encodeURIComponent(q+' 威士忌 價格 風味');a.target='_blank';a.rel='noopener';x.append(a)}};
+$('#gclose').onclick=()=>{job++;$('#guess').close();lookupMode=false;$('#gshoot').hidden=true;$('#gmanual').hidden=false;$('#gimg').hidden=false};
 $('#gmanual').onclick=()=>{const s=shot;job++;$('#guess').close();openForm({name:'',region:REG[0],status:list,photo:s})};
-$('#snap').onchange=e=>{const f=e.target.files[0];if(!f||scanning)return;sample?scanClaude(f):scanFree(f)};
+async function lookClaude(file){
+ scanning=true;$('#gmsg').textContent='正在看酒標，大約需要幾秒…';$('#gimg').hidden=false;
+ try{const big=await shrink(file,1280);$('#gimg').src=big.toDataURL('image/jpeg',.7);
+  const blob=await new Promise(ok=>big.toBlob(ok,'image/jpeg',.85));
+  const res=await sample.json('這是一張酒瓶或酒盒的照片。只依照片上看得到的文字與外觀辨識是哪一款威士忌，不要猜測看不清楚的年份或版本。只回傳 JSON：{"found":true或false,"name":"酒款名稱","catalog":"下列清單中完全相符的名稱，沒有完全相符就填 null"}。清單：'+BOOK.map(x=>x[0]).join('；'),{images:[blob]});
+  if(!res?.found||typeof res.name!=='string'){$('#gmsg').textContent='認不出是哪支酒，請正面靠近再拍，或直接輸入酒名。';return}
+  const hit=entry(res.catalog),list2=[...(hit?[hit]:[]),...match(res.name).filter(b=>!hit||b[0]!==hit[0])].slice(0,6);
+  showGuess(list2);$('#gq').value='';$('#gextra').textContent='';
+  $('#gmsg').textContent=list2.length?'看起來像下面這幾款，點一下看價格、風味和哪裡買：':'圖鑑沒有這款。看起來像「'+res.name.slice(0,60)+'」，可以在下面輸入名字再查。';
+  if(!list2.length){$('#gextra').append(buyLinks(res.name.slice(0,60)))}
+ }catch(x){$('#gmsg').textContent='辨識失敗，請再試一次，或直接輸入酒名。'}finally{scanning=false}
+}
+$('#snap').onchange=e=>{const f=e.target.files[0];if(!f||scanning)return;if(lookupMode){if(!$('#guess').open)$('#guess').showModal();sample?lookClaude(f):scanFree(f)}else sample?scanClaude(f):scanFree(f)};
 $('#hscan').onclick=()=>{if(ready)$('#scan').click()};
 const CC='https://www.chanchao.com.tw/expoDetail.asp?id=';
 const EXPO=[['2027-01-15','2027-01-18','台北國際精緻酒展（冬季）','台北世貿','https://wine-fair.top-link.com.tw/'],
